@@ -220,7 +220,7 @@ test('o install precacheia as 193 bandeiras em série e aguarda o pedido de ativ
   assert.ok(appAssets);
   assert.ok(installHandler);
   assert.doesNotMatch(appAssets, /assets\/flags\//u);
-  assert.match(installHandler, /cache\.addAll\(APP_ASSETS\)/u);
+  assert.match(installHandler, /cache\.addAll\(releaseAssets\)/u);
   assert.match(installHandler, /await precacheFlags\(cache\)/u);
   assert.match(serviceWorkerSource, /const FLAG_ASSETS = \[/u);
   assert.match(serviceWorkerSource, /for \(const asset of FLAG_ASSETS\)/u);
@@ -298,6 +298,10 @@ test('o install precacheia as 193 bandeiras em série e aguarda o pedido de ativ
   await Promise.resolve();
 
   assert.equal(appCachedAssets.some(asset => asset.includes('/assets/flags/')), false);
+  const release = serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/u)[1];
+  for (const path of ['./', './index.html', './space.css', './script.js', './modules/math.js']) {
+    assert.ok(appCachedAssets.includes(path + '?build=' + release), path);
+  }
   assert.equal(cachedFlagUrls.length, 193);
   assert.equal(new Set(cachedFlagUrls).size, 193);
   assert.deepEqual(
@@ -320,7 +324,7 @@ test('o precache nao inclui bandeiras no APP_ASSETS e o Service Worker serializa
   assert.ok(appAssets);
   assert.ok(installHandler);
   assert.doesNotMatch(appAssets, /assets\/flags\//u);
-  assert.match(serviceWorkerSource, /cache\.addAll\(APP_ASSETS\)/u);
+  assert.match(serviceWorkerSource, /cache\.addAll\(releaseAssets\)/u);
   assert.match(installHandler, /precacheFlags\(cache\)/u);
   assert.match(serviceWorkerSource, /let flagFetchQueue = Promise\.resolve\(\)/u);
   assert.match(serviceWorkerSource, /flagFetchQueue\.then\(fetchTask, fetchTask\)/u);
@@ -343,7 +347,9 @@ test('o precache nao inclui bandeiras no APP_ASSETS e o Service Worker serializa
     async open() {
       return cache;
     },
-    async match(request) {
+    async match(request, options) {
+      assert.equal(options.cacheName, serviceWorkerSource.match(/const CACHE_NAME = '([^']+)'/u)[1]);
+      assert.equal(options.ignoreSearch, true);
       return cache.match(request);
     },
     async keys() {

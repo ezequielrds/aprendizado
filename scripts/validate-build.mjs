@@ -86,8 +86,8 @@ for (const moduleFile of moduleFiles) {
 assert.match(index, /id="modeFlagsBtn"/);
 assert.match(index, /id="flagsMapTrigger"/);
 assert.match(index, /id="flagsMapPanel"[^>]*role="dialog"/u);
-assert.match(index, /script\.js\?v=2\.5\.1/);
-assert.match(serviceWorker, /aprendizagem-cache-v38/);
+assert.match(index, /script\.js\?v=2\.5\.2/);
+assert.match(serviceWorker, /aprendizagem-cache-v39/);
 assert.match(serviceWorker, /\.\/data\/countries\.json/);
 assert.match(serviceWorker, /\.\/data\/country-curiosities\.pt-BR\.json/);
 assert.match(appAssets, /\.\/data\/world-map\.js/);

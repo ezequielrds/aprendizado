@@ -362,6 +362,8 @@ Os modos `syllables` e `phrases` **sempre usam `pt-BR`** independente do idioma 
 
 O arquivo `sw.js` usa a estratégia **Cache First** com fallback para rede. Ao modificar qualquer arquivo do projeto (especialmente os módulos), **incremente o `CACHE_NAME`** (ex.: `v4` → `v5`) para que os usuários recebam a versão atualizada e o cache antigo seja descartado.
 
+A instalação usa o parâmetro de versão build nos recursos de APP_ASSETS para evitar reaproveitar o cache HTTP antigo. Cada worker consulta somente seu próprio CACHE_NAME e ignora a query na leitura offline.
+
 O shell da aplicação, o atlas único `data/world-map.js` e sua atribuição ficam em `APP_ASSETS`. As 193 bandeiras locais ficam em `FLAG_ASSETS`, separadas de `APP_ASSETS`, e são adicionadas ao cache com um loop estritamente sequencial (`await cache.add(...)`) dentro do `event.waitUntil` do install. O `skipWaiting()` só é solicitado pela interface para uma atualização pronta, garantindo que a partida funcione offline mesmo para países ainda não vistos e sem requisitar bandeiras simultaneamente. A UI continua carregando a bandeira atual e, no máximo, a próxima para manter a transição visual responsiva.
 
 ```js

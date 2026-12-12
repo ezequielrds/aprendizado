@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aprendizagem-cache-v38';
+const CACHE_NAME = 'aprendizagem-cache-v39';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -248,6 +248,9 @@ const FLAG_ASSETS = [
   './assets/flags/zw.svg'
 ];
 
+// Durante a troca de workers, a versão antiga continua atendendo a partida
+// atual. Consulte somente o cache pertencente ao worker que recebeu a requisição.
+const CACHE_LOOKUP = { cacheName: CACHE_NAME, ignoreSearch: true };
 const FLAG_PATH_PREFIX = new URL('./assets/flags/', self.location).pathname;
 let flagFetchQueue = Promise.resolve();
 
@@ -270,7 +273,7 @@ async function precacheFlags(cache) {
 }
 
 function fetchFlagSequentially(request) {
-  const fetchTask = () => caches.match(request, { ignoreSearch: true })
+  const fetchTask = () => caches.match(request, CACHE_LOOKUP)
     .then(cached => cached || fetchAndCache(request));
   const queuedRequest = flagFetchQueue.then(fetchTask, fetchTask);
   flagFetchQueue = queuedRequest.catch(() => undefined);
@@ -291,7 +294,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      await cache.addAll(APP_ASSETS);
+      // Uma atualização não pode herdar HTML, estilos ou módulos do cache HTTP
+      // da publicação anterior. A URL no cache muda junto com a versão do app.
+      const releaseAssets = APP_ASSETS.map(asset => asset + '?build=' + CACHE_NAME);
+      await cache.addAll(releaseAssets);
       // A instalação inicial ativa naturalmente. Em atualizações, aguarde
       // SKIP_WAITING da interface para não interromper uma partida.
       await precacheFlags(cache);
@@ -322,9 +328,8 @@ self.addEventListener('fetch', (event) => {
   const isFlag = isFlagRequest(url);
 
   event.respondWith(
-    // O index usa querystrings para cache busting; ignoreSearch mantém esses
-    // recursos disponíveis offline mesmo quando o cache guarda o caminho base.
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+    // ignoreSearch permite servir a mesma versão offline com ou sem a query do HTML.
+    caches.match(event.request, CACHE_LOOKUP).then((cached) => {
       if (cached) return cached;
 
       const responsePromise = isFlag
@@ -333,7 +338,7 @@ self.addEventListener('fetch', (event) => {
 
       return responsePromise.catch(() => {
         if (isNavigate) {
-          return caches.match('./index.html');
+          return caches.match('./index.html', CACHE_LOOKUP);
         }
       });
     })

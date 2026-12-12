@@ -21,7 +21,7 @@ import { initAdventure }       from './modules/adventure.js';
 import { initMathListeners }   from './modules/math.js';
 
 // ── Constantes de versão (devem vir antes de qualquer uso) ─────────────────
-const SERVICE_WORKER_VERSION = '2.5.1';
+const SERVICE_WORKER_VERSION = '2.5.2';
 const SERVICE_WORKER_RELOAD_KEY = 'aprendizado-sw-reloaded-version';
 let controllerChangeHandled = false;
 
@@ -68,6 +68,9 @@ if (updateAppBtn) {
     if (!pendingUpdateRegistration) return;
     updateAppBtn.disabled = true;
     updateAppBtn.textContent = 'Atualizando…';
+    // Um toque explícito inicia uma nova tentativa mesmo se o navegador
+    // restaurou o HTML antigo após a última atualização.
+    try { sessionStorage.removeItem(SERVICE_WORKER_RELOAD_KEY); } catch { /* opcional */ }
     requestSkipWaiting(pendingUpdateRegistration);
   });
 }
