@@ -11,7 +11,8 @@
   <title>Aprendizado</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=1.2.3">
+  <link rel="stylesheet" href="styles.css?v=1.3.0">
+  <link rel="stylesheet" href="space.css?v=2.4.0">
 </head>
 
 <body>
@@ -124,66 +125,46 @@
     </footer>
   </div>
 
-  <div id="modeSelection" class="mode-overlay">
+  <div id="modeSelection" class="mode-overlay cosmos">
     <div class="mode-card">
-      <h2>O que vamos aprender hoje?</h2>
+      <header class="space-nav">
+        <h1 class="space-brand"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#planet"></use></svg>Aprendizado</h1>
+        <div class="space-tools">
+          <button type="button" id="collectionBtn" class="pill" aria-label="Meus planetas" title="Meus planetas"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#star"></use></svg><span id="starTotal">0</span></button>
+          <button type="button" id="effectsBtn" class="pill" aria-label="Sons de recompensa" title="Sons de recompensa"><svg class="sprite sound-on" aria-hidden="true"><use href="assets/space/sprites.svg#sound"></use></svg><svg class="sprite sound-off" aria-hidden="true"><use href="assets/space/sprites.svg#mute"></use></svg></button>
+          <button type="button" id="familyBtn" class="pill" aria-label="Família e perfis" title="Família e perfis"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#family"></use></svg><span id="profileName">Lua</span></button>
+        </div>
+      </header>
+      <button type="button" class="btn-update" id="homeUpdateBtn" hidden>Atualizar aplicativo</button>
+      <section class="mission-banner" aria-labelledby="missionTitle">
+        <div class="sky-art" aria-hidden="true">
+          <svg viewBox="0 0 580 290" preserveAspectRatio="xMidYMid slice">
+            <path d="M30 200Q287 -35 550 107T78 246" fill="none" stroke="#eee4ff" stroke-width="2.5" opacity=".6" stroke-dasharray="7 9"/>
+            <path d="M-70 335Q184 213 383 258T650 194V380H-70Z" fill="#7971ef"/>
+            <path d="M84 320Q366 145 682 264V330Z" fill="#ada4ff"/>
+            <path d="M90 323Q361 170 662 268V330Z" fill="#9281f7"/>
+            <g fill="#7061da"><ellipse cx="233" cy="275" rx="36" ry="9" transform="rotate(-14 233 275)"/><ellipse cx="477" cy="247" rx="24" ry="6"/><ellipse cx="540" cy="273" rx="42" ry="10"/></g>
+          </svg>
+          <svg id="featuredPlanet" class="sprite sky-planet" aria-hidden="true"><use href="assets/space/sprites.svg#planet"></use></svg><svg class="sprite sky-star" aria-hidden="true"><use href="assets/space/sprites.svg#star"></use></svg><svg class="sprite sky-star tiny" aria-hidden="true"><use href="assets/space/sprites.svg#star"></use></svg>
+          <img class="lumi" src="assets/space/lumi.svg" alt="">
+        </div>
+        <div class="mission-copy">
+          <div class="eyebrow"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#rocket"></use></svg> Matemática</div>
+          <h2 id="missionTitle">Missão do dia</h2>
+          <p id="dailyText">Resolva 5 desafios e descubra um planeta!</p>
+          <button id="dailyBtn" type="button" class="launch"><span id="dailyLabel">Começar missão</span> <span aria-hidden="true">➜</span></button>
+        </div>
+      </section>
+      <h2 class="section-title">O que vamos aprender?</h2>
       <div class="mode-buttons">
-        <button id="modeLettersBtn" class="mode-btn">
-          <span class="mode-icon">🔤</span>
-          <span class="mode-text">
-            <strong>Letras</strong>
-            <small>Alfabeto</small>
-          </span>
-        </button>
-        <button id="modeSyllablesBtn" class="mode-btn">
-          <span class="mode-icon">🦉</span>
-          <span class="mode-text">
-            <strong>Palavras</strong>
-            <small>Separadas por sílabas</small>
-          </span>
-        </button>
-        <button id="modePhrasesBtn" class="mode-btn">
-          <span class="mode-icon">📚</span>
-          <span class="mode-text">
-            <strong>Frases</strong>
-            <small>Pequenas sentenças</small>
-          </span>
-        </button>
-        <button id="modeNumbersBtn" class="mode-btn">
-          <span class="mode-icon">🔢</span>
-          <span class="mode-text">
-            <strong>Números</strong>
-            <small>Praticar números</small>
-          </span>
-        </button>
-        <button id="modeMathBtn" class="mode-btn">
-          <span class="mode-icon">🧮</span>
-          <span class="mode-text">
-            <strong>Matemática</strong>
-            <small>Soma, subtração, tabuada e divisão</small>
-          </span>
-        </button>
-        <button id="modeColorsBtn" class="mode-btn">
-          <span class="mode-icon">🎨</span>
-          <span class="mode-text">
-            <strong>Cores</strong>
-            <small>Aprender cores</small>
-          </span>
-        </button>
-        <button id="modeWritingBtn" class="mode-btn">
-          <span class="mode-icon">✏️</span>
-          <span class="mode-text">
-            <strong>Escrita</strong>
-            <small>Soletrar palavras</small>
-          </span>
-        </button>
-        <button id="modeFlagsBtn" class="mode-btn" disabled>
-          <span class="mode-icon">🌍</span>
-          <span class="mode-text">
-            <strong>Bandeiras do Mundo</strong>
-            <small>Descobrir países</small>
-          </span>
-        </button>
+        <button id="modeMathBtn" class="tile mango" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#math"></use></svg><strong>Matemática</strong></button>
+        <button id="modeNumbersBtn" class="tile mint" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#numbers"></use></svg><strong>Números</strong></button>
+        <button id="modeLettersBtn" class="tile grape" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#letters"></use></svg><strong>Letras</strong></button>
+        <button id="modeSyllablesBtn" class="tile melon" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#book"></use></svg><strong>Palavras</strong></button>
+        <button id="modePhrasesBtn" class="tile sky" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#chat"></use></svg><strong>Frases</strong></button>
+        <button id="modeWritingBtn" class="tile lime" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#pencil"></use></svg><strong>Escrita</strong></button>
+        <button id="modeColorsBtn" class="tile pink" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#palette"></use></svg><strong>Cores</strong></button>
+        <button id="modeFlagsBtn" class="tile sand" type="button" disabled><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#globe"></use></svg><strong>Bandeiras</strong></button>
       </div>
     </div>
   </div>
@@ -353,11 +334,21 @@
     </div>
   </div>
 
-  <div id="mathConfig" class="mode-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mathConfigTitle">
+  <div id="mathConfig" class="mode-overlay cosmos hidden" role="dialog" aria-modal="true" aria-labelledby="mathConfigTitle">
     <div class="mode-card math-config-card">
-      <div class="math-config-icon" aria-hidden="true">🧮</div>
-      <h2 id="mathConfigTitle">Matemática</h2>
-      <p class="math-config-intro">Escolha a operação e toque no nível para começar o treino!</p>
+      <header class="space-nav">
+        <button id="cancelMathBtn" class="pill" type="button">← Voltar</button>
+        <h2 id="mathConfigTitle" class="space-brand"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#math"></use></svg>Matemática</h2>
+        <button id="mathFamilyBtn" class="pill" aria-label="Família e perfis" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#family"></use></svg><span class="wide">Família</span></button>
+      </header>
+      <button id="guidedBtn" class="mini-launch" type="button">
+        <svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#rocket"></use></svg>
+        <span><strong>Missão do dia</strong><small id="guidedText">5 desafios com a Lumi</small></span>
+        <span aria-hidden="true">➜</span>
+      </button>
+      <h3 class="section-title">Escolha uma aventura</h3>
+      <div class="skill-list" id="skillList"></div>
+      <h3 class="section-title">Treino livre</h3>
       <fieldset class="math-operation-options">
         <legend>Operação</legend>
         <div id="mathOperationGrid" class="math-operation-grid"></div>
@@ -367,9 +358,6 @@
         <p id="mathConfigOperationDescription" class="math-config-operation-description"></p>
         <div id="mathLevelGrid" class="math-level-grid"></div>
       </fieldset>
-      <div class="math-config-actions">
-        <button id="cancelMathBtn" class="btn-ghost" type="button">Voltar</button>
-      </div>
       <p class="math-config-note">Acertou, +1 ponto. Errou, −2 pontos (nunca abaixo de zero).</p>
     </div>
   </div>
@@ -417,15 +405,60 @@
           </div>
           <p id="mathQuestionType" class="math-question-type">Escolha a resposta correta</p>
           <div id="mathExpression" class="math-expression" aria-label="Conta atual">2 + 2 = ?</div>
+          <div class="math-help">
+            <button type="button" id="mathListenBtn" class="pill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#sound"></use></svg>Ouvir</button>
+            <button type="button" id="mathHintBtn" class="pill" aria-expanded="false" aria-controls="mathHint"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#bulb"></use></svg><span id="mathHintLabel">Ver dica</span></button>
+          </div>
+          <div id="mathHint" class="math-hint" hidden></div>
           <div id="mathAnswerZone" class="math-answer-zone"></div>
           <p id="mathFeedback" class="math-feedback" role="status" aria-live="assertive"></p>
+          <button type="button" id="mathNextBtn" class="launch" hidden>Outra conta ➜</button>
           <p class="math-rule">Acertou, +1 ponto. Errou, −2 pontos. A cada 10 pontos tem festa! 🎉</p>
         </section>
       </main>
     </div>
   </div>
 
-  <script type="module" src="script.js?v=2.3.5"></script>
+  <main id="adventure" class="cosmos hidden" aria-label="Aventura matemática">
+    <header class="space-nav">
+      <button type="button" id="leaveAdventure" class="pill">← Sair</button>
+      <span class="round-stars" id="roundStars"></span>
+      <span id="roundNumber"></span>
+    </header>
+    <section class="play-card" id="challengeView">
+      <div class="space-tools">
+        <span id="skillName" class="eyebrow"></span>
+        <button type="button" id="listenBtn" class="pill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#sound"></use></svg>Ouvir</button>
+        <button type="button" id="hintBtn" class="pill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#bulb"></use></svg>Dica</button>
+      </div>
+      <h2 id="adventureTitle" tabindex="-1"></h2>
+      <p id="actionText"></p>
+      <div id="adventureBoard"></div>
+      <div id="adventureAnswers"></div>
+      <div class="guide">
+        <img src="assets/space/lumi.svg" alt="Lumi">
+        <p id="adventureMessage" role="status" aria-live="polite"></p>
+      </div>
+      <button id="continueBtn" type="button" class="launch" hidden>Próximo ➜</button>
+    </section>
+    <section class="play-card" id="rewardView" hidden>
+      <div id="rewardArt"></div>
+      <h2 id="rewardTitle" tabindex="-1">Missão cumprida!</h2>
+      <p id="rewardText"></p>
+      <div class="reward-actions">
+        <button id="finishBtn" type="button" class="launch">Voltar ao início</button>
+        <button id="againBtn" type="button" class="pill">Jogar mais 5</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="spaceDialog" class="cosmos" aria-labelledby="dialogHeading">
+    <header class="space-nav">
+      <h2 id="dialogHeading"></h2>
+      <form method="dialog"><button class="pill" aria-label="Fechar">✕</button></form>
+    </header>
+    <div id="dialogContents"></div>
+  </dialog>
+  <script type="module" src="script.js?v=2.4.0"></script>
 </body>
 
 </html>

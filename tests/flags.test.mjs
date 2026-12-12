@@ -214,7 +214,7 @@ test('a selecao local nao depende de URLs remotas em runtime', () => {
   }
 });
 
-test('o install precacheia as 193 bandeiras em serie antes de solicitar a ativacao', async () => {
+test('o install precacheia as 193 bandeiras em série e aguarda o pedido de ativação', async () => {
   const appAssets = serviceWorkerSource.match(/const APP_ASSETS = \[[\s\S]*?\n\];/u)?.[0] || '';
   const installHandler = serviceWorkerSource.match(/self\.addEventListener\('install',[\s\S]*?\n\}\);/u)?.[0] || '';
   assert.ok(appAssets);
@@ -305,10 +305,11 @@ test('o install precacheia as 193 bandeiras em serie antes de solicitar a ativac
     countries.map(country => new URL(`./${country.flagAsset}`, self.location).href),
   );
   assert.equal(maximumActiveFlagAdds, 1);
+  assert.equal(skipWaitingCalled, false);
+  listeners.get('message')({ data: { type: 'SKIP_WAITING' } });
+  await Promise.resolve();
   assert.equal(skipWaitingCalled, true);
-  // Shell-first: o skipWaiting roda assim que o shell do app está em cache,
-  // antes das 193 bandeiras terminarem (elas continuam em segundo plano).
-  assert.equal(allFlagsCachedWhenSkipWaiting, false);
+  assert.equal(allFlagsCachedWhenSkipWaiting, true);
   assert.equal(activationOccurred, true);
   assert.equal(activationBeforeInstallFinished, false);
 });

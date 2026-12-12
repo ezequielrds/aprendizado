@@ -889,26 +889,6 @@ body:has(#mathConfig:not(.hidden)) .app {
   gap: 20px
 }
 
-.mode-btn {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 20px;
-  text-align: left;
-  background: rgba(255, 255, 255, .05);
-  border: 1px solid rgba(255, 255, 255, .1);
-  border-radius: 20px;
-  cursor: pointer;
-  transition: .3s all
-}
-
-.mode-btn:hover {
-  background: rgba(255, 255, 255, .1);
-  transform: translateY(-4px);
-  border-color: var(--accent);
-  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3)
-}
-
 .btn-icon {
   background: none;
   border: none;
@@ -928,31 +908,6 @@ body:has(#mathConfig:not(.hidden)) .app {
 .btn-icon:hover {
   opacity: 1;
   background: rgba(255, 255, 255, .1)
-}
-
-.mode-icon {
-  font-size: 42px;
-  background: rgba(0, 0, 0, .2);
-  width: 80px;
-  height: 80px;
-  display: grid;
-  place-items: center;
-  border-radius: 16px
-}
-
-.mode-text {
-  display: grid;
-  gap: 4px
-}
-
-.mode-text strong {
-  font-size: 22px;
-  color: var(--accent)
-}
-
-.mode-text small {
-  font-size: 15px;
-  color: var(--muted)
 }
 
 /* Language Selector */
@@ -1157,7 +1112,7 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 
-.mode-btn:disabled {
+.tile:disabled {
   cursor: wait;
   opacity: .5;
   transform: none;
@@ -2197,14 +2152,6 @@ summary:focus-visible {
   background: linear-gradient(145deg, #3b0764, #111827 78%);
 }
 
-.math-config-icon {
-  font-size: 64px;
-  line-height: 1;
-  margin-bottom: 16px;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .3));
-}
-
-.math-config-intro,
 .math-config-note {
   color: var(--muted);
   line-height: 1.55;
@@ -2379,18 +2326,6 @@ summary:focus-visible {
   color: #f0abfc;
   font-size: 13px;
   font-weight: 850;
-}
-
-.math-config-actions {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 24px;
-}
-
-.math-config-actions button {
-  min-width: 170px;
 }
 
 .math-config-note {

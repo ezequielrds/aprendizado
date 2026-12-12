@@ -1,10 +1,12 @@
 import { state, el, mascots } from './state.js';
+import { speakWord } from './speech.js';
 import { playEncouragement, playSuccessSound } from './audio.js';
 import {
   MATH_CELEBRATION_EVERY,
   MATH_OPERATIONS,
   buildMathChoices,
   generateMathProblem,
+  describeMathProblem,
   getMathLevel,
   getMathOperation,
   getMathQuestionType,
@@ -17,7 +19,29 @@ import {
 // A criança escolhe operação + nível na tela de configuração; o treino gera
 // contas somente daquele nível, sem fim e sem trocar de conteúdo sozinho.
 
-let pendingOperation = 'addition';
+function showMathHint(visible) {
+  el.mathHint.hidden = !visible;
+  el.mathHintLabel.textContent = visible ? 'Fechar dica' : 'Ver dica';
+  el.mathHintBtn.setAttribute('aria-expanded', String(visible));
+  el.mathHint.replaceChildren();
+  if (!visible) return;
+
+  const { tip, groups } = describeMathProblem(state.mathQuestion.problem);
+  if (groups.some(Boolean)) {
+    const model = document.createElement('div');
+    model.className = 'math-model';
+    model.setAttribute('aria-hidden', 'true');
+    groups.forEach((count, index) => {
+      if (!count) return;
+      const group = document.createElement('span');
+      if (index) group.className = state.mathOperation === 'subtraction' ? 'removed' : 'other';
+      for (let i = 0; i < count; i++) group.append(document.createElement('i'));
+      model.append(group);
+    });
+    el.mathHint.append(model);
+  }
+  el.mathHint.append(tip);
+}
 
 function setMathFeedback(message = '', kind = '') {
   el.mathFeedback.textContent = message;
@@ -46,7 +70,7 @@ function updateMathStatus() {
   el.mathLevelDescription.textContent = level.description;
   el.mathProgressFill.style.width = `${(state.mathScore === 0 ? 0 : cycle === 0 ? 100 : cycle * (100 / MATH_CELEBRATION_EVERY))}%`;
   el.mathProgressText.textContent = `${state.mathScore} ponto${state.mathScore === 1 ? '' : 's'}`;
-  el.mathQuestionCount.textContent = `Pergunta ${state.mathAnswered + 1}`;
+  el.mathQuestionCount.textContent = `Pergunta ${state.mathAnswered + (state.mathQuestionStatus === 'answering' ? 1 : 0)}`;
   el.mathScoreDisplay.textContent = state.mathScore;
 
   const typeText = state.mathQuestion?.type === 'choice'
@@ -114,6 +138,9 @@ function renderMathQuestion() {
   const question = state.mathQuestion;
   if (!question) return;
 
+  window.speechSynthesis?.cancel();
+  showMathHint(false);
+  el.mathNextBtn.hidden = true;
   updateMathStatus();
   el.mathExpression.textContent = `${question.problem.left} ${question.problem.operator} ${question.problem.right} = ?`;
   el.mathExpression.classList.remove('correct', 'wrong');
@@ -148,6 +175,11 @@ function submitMathAnswer(value) {
     return;
   }
 
+  if (!/^\d+$/u.test(String(value).trim())) {
+    setMathFeedback('Use apenas números para responder.', 'warn');
+    return;
+  }
+
   const isCorrect = isCorrectMathAnswer(value, state.mathQuestion.problem);
   state.mathQuestionStatus = 'transitioning';
   disableMathAnswers();
@@ -175,8 +207,14 @@ function submitMathAnswer(value) {
   state.mathScore = scoreMathAnswer(state.mathScore, false);
   el.mathExpression.classList.add('wrong');
   updateMathStatus();
-  setMathFeedback('Ainda não (−2 pontos). Vem aí outra conta desse nível!', 'wrong');
-  scheduleForActiveRun(loadNextMathQuestion, 900);
+  state.mathQuestionStatus = 'review';
+  el.mathQuestionType.textContent = 'Confira o resultado';
+  showMathHint(true);
+  const { equation } = describeMathProblem(state.mathQuestion.problem);
+  el.mathExpression.textContent = equation;
+  setMathFeedback('Vamos conferir juntos? Veja como resolver e siga quando quiser.', 'wrong');
+  el.mathNextBtn.hidden = false;
+  el.mathNextBtn.focus();
 }
 
 // ── Tela de configuração (operação + nível) ───────────────────────────────
@@ -198,7 +236,7 @@ function renderMathOperationButtons() {
     label.textContent = operation.title;
     button.append(badge, label);
     button.addEventListener('click', () => {
-      pendingOperation = operation.id;
+      state.mathPendingOperation = operation.id;
       renderMathConfig();
     });
     el.mathOperationGrid.append(button);
@@ -206,8 +244,8 @@ function renderMathOperationButtons() {
 }
 
 function renderMathConfig() {
-  const operation = getMathOperation(pendingOperation);
-  pendingOperation = operation.id;
+  const operation = getMathOperation(state.mathPendingOperation);
+  state.mathPendingOperation = operation.id;
 
   el.mathOperationGrid.querySelectorAll('.math-operation-btn').forEach(button => {
     const isSelected = button.dataset.operation === operation.id;
@@ -236,11 +274,14 @@ function renderMathConfig() {
  * botão "Voltar" retorna ao treino em vez de ir ao menu inicial.
  */
 export function openMathConfig() {
-  pendingOperation = state.mathOperation;
+  window.speechSynthesis?.cancel();
+  state.mathPendingOperation = state.mathOperation;
   state.mathRunId++;
   el.modeSelection.classList.add('hidden');
   el.mathGame.classList.add('hidden');
   el.mathConfig.classList.remove('hidden');
+  window.scrollTo(0, 0);
+  el.cancelMathBtn.textContent = state.mathGameStarted ? '← Retomar' : '← Voltar';
   renderMathOperationButtons();
   renderMathConfig();
 }
@@ -249,6 +290,8 @@ function closeMathConfig() {
   el.mathConfig.classList.add('hidden');
   if (state.mathGameStarted && state.mathQuestion) {
     el.mathGame.classList.remove('hidden');
+    // O temporizador de um acerto foi cancelado ao pausar.
+    if (state.mathQuestionStatus === 'transitioning') loadNextMathQuestion();
   } else {
     state.gameMode = state.mathPreviousGameMode || 'syllables';
     el.modeSelection.classList.remove('hidden');
@@ -280,10 +323,13 @@ export function startMathGame(operationId, levelIndex) {
   el.modeSelection.classList.add('hidden');
   el.mathConfig.classList.add('hidden');
   el.mathGame.classList.remove('hidden');
+  el.mathGame.scrollTop = 0;
   loadNextMathQuestion();
 }
 
 function showModeSelection() {
+  window.speechSynthesis?.cancel();
+  window.scrollTo(0, 0);
   state.mathRunId++;
   state.mathGameStarted = false;
   state.mathQuestionStatus = 'idle';
@@ -297,6 +343,16 @@ function showModeSelection() {
  * Registra os controles do modo Matemática.
  */
 export function initMathListeners() {
+  el.mathListenBtn.hidden = !('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window);
+  el.mathListenBtn.addEventListener('click', () => {
+    const { question, tip, equation } = describeMathProblem(state.mathQuestion.problem);
+    const prompt = state.mathQuestionStatus === 'review' ? equation : question;
+    speakWord(el.mathHint.hidden ? prompt : prompt + ' ' + tip);
+  });
+  el.mathHintBtn.addEventListener('click', () => showMathHint(el.mathHint.hidden));
+  el.mathNextBtn.addEventListener('click', () => {
+    if (state.mathGameStarted && state.mathQuestionStatus === 'review') loadNextMathQuestion();
+  });
   el.modeMathBtn.addEventListener('click', openMathConfig);
   el.cancelMathBtn.addEventListener('click', closeMathConfig);
   el.mathHomeBtn.addEventListener('click', showModeSelection);

@@ -45,6 +45,7 @@ const runtimeFiles = [
   'index.html',
   'script.js',
   'styles.css',
+  'space.css',
   'sw.js',
   'data/world-map.js',
   ...fs.readdirSync(path.join(root, 'modules')).map(file => path.join('modules', file)),
@@ -74,6 +75,9 @@ const flagAssets = serviceWorker.match(/const FLAG_ASSETS = \[[\s\S]*?\n\];/u)?.
 const installHandler = serviceWorker.match(/self\.addEventListener\('install',[\s\S]*?\n\}\);/u)?.[0] || '';
 const preloadCount = Number(flagsModule.match(/const FLAGS_PRELOAD_COUNT = (\d+)/u)?.[1]);
 assert.ok(appAssets, 'APP_ASSETS precisa existir');
+for (const path of ['space.css', ...fs.readdirSync(new URL('../assets/space/', import.meta.url)).map(name => 'assets/space/' + name)]) {
+  assert.ok(appAssets.includes('./' + path), path + ' ausente do cache offline');
+}
 assert.ok(flagAssets, 'FLAG_ASSETS precisa existir');
 assert.ok(installHandler, 'o handler de install precisa existir');
 for (const moduleFile of moduleFiles) {
@@ -82,8 +86,8 @@ for (const moduleFile of moduleFiles) {
 assert.match(index, /id="modeFlagsBtn"/);
 assert.match(index, /id="flagsMapTrigger"/);
 assert.match(index, /id="flagsMapPanel"[^>]*role="dialog"/u);
-assert.match(index, /script\.js\?v=2\.3\.5/);
-assert.match(serviceWorker, /aprendizagem-cache-v34/);
+assert.match(index, /script\.js\?v=2\.4\.0/);
+assert.match(serviceWorker, /aprendizagem-cache-v35/);
 assert.match(serviceWorker, /\.\/data\/countries\.json/);
 assert.match(serviceWorker, /\.\/data\/country-curiosities\.pt-BR\.json/);
 assert.match(appAssets, /\.\/data\/world-map\.js/);
