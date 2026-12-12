@@ -1,0 +1,418 @@
+@font-face {
+  font-family: Nunito;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/space/nunito.woff') format('woff');
+}
+[hidden] { display: none !important }
+body:has(.cosmos:not(.hidden):not(dialog), .math-overlay:not(.hidden)) {
+  height: auto;
+  min-height: 100%;
+  background-color: #111636;
+  background-image:
+    radial-gradient(circle, #c9ebff66 1px, transparent 1.6px),
+    radial-gradient(circle, #8ca8ff59 1px, transparent 1.5px),
+    radial-gradient(ellipse at 50% 12%, #293677, transparent 80%),
+    linear-gradient(145deg, #121b44, #111332);
+  background-position: 30px 49px, 0 0, center, center;
+  background-size: 181px 173px, 89px 117px, cover, cover;
+  background-attachment: fixed;
+}
+body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
+.cosmos, .math-shell, .cosmos button, .math-shell button {
+  font: 700 17px/1.35 Nunito, ui-rounded, system-ui, sans-serif;
+  color: #f9fbff;
+}
+.cosmos :where(h1,h2,h3,strong), .launch, .math-shell h3 {
+  -webkit-text-stroke: .026em;
+  letter-spacing: -.025em;
+}
+.cosmos :where(p,h1,h2,h3), .math-shell h2 { margin: 0 }
+.cosmos button, .math-shell button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.cosmos button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.055) }
+.cosmos button:active:not(:disabled), .math-shell button:active:not(:disabled) { transform: translateY(2px) scale(.98) }
+.cosmos :disabled { cursor: default }
+.cosmos :focus-visible, .math-shell :focus-visible { outline: 3px solid #ffdd66; outline-offset: 4px }
+.cosmos [tabindex="-1"]:focus { outline: none }
+.sprite { display: inline-block; width: 1.45em; height: 1.45em; flex-shrink: 0; vertical-align: middle; pointer-events: none }
+#modeSelection, #mathConfig { padding: 0 22px 42px }
+#modeSelection .mode-card, #mathConfig .mode-card, #adventure {
+  width: min(1010px, 100%);
+  padding: 0;
+  text-align: left;
+}
+.space-nav, .space-tools, .space-brand, .pill, .eyebrow, .choice-row,
+.round-stars, .math-help, .reward-actions, .profile-list {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.space-nav { justify-content: space-between; min-height: 92px; gap: 8px }
+.space-brand, #mathConfig .space-brand { margin: 0; font-size: clamp(23px, 3vw, 31px); line-height: 1.1; gap: 10px }
+.space-brand .sprite { width: 1.55em; height: 1.55em }
+.cosmos .pill, .math-shell .pill {
+  justify-content: center;
+  display: inline-flex;
+  gap: 8px;
+  padding: 9px 15px;
+  min-height: 46px;
+  border-radius: 16px;
+  border: 1.5px solid #6675b477;
+  box-shadow: 0 3px 0 #10193c66;
+  background: #293563;
+  font-size: 16px;
+}
+#effectsBtn { padding-inline: 12px }
+#effectsBtn[aria-pressed=true] .sound-off, #effectsBtn[aria-pressed=false] .sound-on { display: none }
+#collectionBtn { color: #ffdc5b; font-size: 19px; line-height: 1 }
+#collectionBtn .sprite { width: 24px; height: 24px }
+#familyBtn .sprite { color: #babdff }
+#homeUpdateBtn { margin: 0 0 16px }
+.mission-banner, .mini-launch {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 34px;
+  border: 2px solid #9ca3ff85;
+  box-shadow: inset 0 -6px #3a33a53d, 0 6px #0b0c2a66;
+  background:
+    radial-gradient(ellipse at 72% 90%, #ba85ff, transparent 49%),
+    radial-gradient(circle at 15% 35%, #654ced, transparent 60%),
+    linear-gradient(120deg, #3d2ea1, #4134c2 58%, #2c5ed5);
+}
+.mission-banner::before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(circle, #ffffff9c 1px, transparent 1.8px) 11px 0 / 89px 82px,
+    radial-gradient(circle, #ffffff5c 1.5px, transparent 2px) 0 18px / 134px 123px;
+}
+.mission-copy { padding: clamp(25px, 3vw, 38px) 4.5%; width: 61% }
+.eyebrow {
+  gap: 8px;
+  color: #fff4a9;
+  text-transform: uppercase;
+  font-size: 14px;
+  letter-spacing: .13em;
+  -webkit-text-stroke: .025em;
+}
+.eyebrow .sprite { width: 27px; height: 27px }
+#missionTitle { margin: 8px 0; font-size: clamp(40px, 5.7vw, 65px); line-height: 1.05; text-shadow: 0 4px #35278966 }
+.mission-copy p { font-size: clamp(16px, 2vw, 20px); color: #f0eeff }
+.cosmos .launch, .math-shell .launch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 13px 26px;
+  border-radius: 18px;
+  font-size: 20px;
+  line-height: 1.3;
+  color: #362557;
+  background: linear-gradient(#ffe66b,#ffd044);
+  box-shadow: 0 5px #e89029, 0 9px 15px #16145552;
+  border: 2px solid #ffeca0;
+}
+.mission-copy .launch { margin: 25px 0 6px }
+.sky-art { position: absolute; inset: 0 0 0 45%; pointer-events: none; z-index: -1 }
+.sky-art > svg:first-child { width: 100%; height: 100% }
+.sky-art .sprite, .lumi { position: absolute; filter: drop-shadow(0 7px 0 #26116e26) }
+.lumi { height: 95%; width: 70%; object-fit: contain; top: 3%; left: 17%; animation: hover-lumi 5s ease-in-out infinite }
+.sky-art .sky-planet { filter: hue-rotate(var(--hue, 0deg)) drop-shadow(0 7px 0 #26116e26); top: 8%; right: 3%; width: 22%; height: 34%; transform: rotate(4deg) }
+.sky-star { left: 16%; top: 40%; width: 11%; height: 20%; transform: rotate(-15deg) }
+.sky-star.tiny { left: 83%; top: 60%; width: 7%; height: 15%; transform: rotate(17deg) }
+#modeSelection .section-title, .section-title { font-size: clamp(23px, 3vw, 29px); margin: 28px 0 18px }
+.mode-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 21px 18px }
+.cosmos .tile {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px 4px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #ffffff42, transparent 70%), var(--tile);
+  border: 2px solid #ffffff4f;
+  box-shadow: 0 6px var(--edge), 0 11px 15px #08062538;
+  color: #20234d;
+  font-size: clamp(19px, 2vw, 23px);
+  overflow: hidden;
+}
+.tile::before, .tile::after { position: absolute; content: ''; width: 14px; aspect-ratio: 1; left: 21%; top: 27%; background: #fff9; clip-path: polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%) }
+.tile::after { left: auto; right: 21%; top: 44%; width: 10px }
+.tile .sprite {
+  width: clamp(65px, 7.8vw, 85px);
+  height: clamp(65px, 7.8vw, 85px);
+  filter: drop-shadow(0 4px 0 #31235324);
+  transition: transform .2s;
+}
+.tile:hover .sprite { transform: rotate(-6deg) scale(1.06) }
+.mango { --tile: #ffc85d; --edge: #e99237 }
+.mint { --tile: #6ce6cd; --edge: #2bac9a }
+.grape { --tile: #b6a2ff; --edge: #8269d2 }
+.melon { --tile: #ff978a; --edge: #d56269 }
+.sky { --tile: #74caff; --edge: #448bd1 }
+.lime { --tile: #b0e779; --edge: #76af54 }
+.pink { --tile: #ffabcf; --edge: #d269a9 }
+.sand { --tile: #ffe189; --edge: #d9a64a }
+
+/* Escolha de jogos e treino por operação */
+#mathConfig .mini-launch {
+  width: 100%;
+  padding: 16px 26px;
+  border-radius: 23px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 20px;
+  background-color: #5444d3;
+}
+#mathConfig .mini-launch:hover { background-color: #6551f7 }
+.mini-launch .sprite { width: 66px; height: 66px }
+.mini-launch strong, .mini-launch small { display: block }
+.mini-launch strong { font-size: 24px }
+.mini-launch > span:last-child { margin-left: auto; color: #fff27e; font-size: 28px }
+.skill-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px }
+.cosmos .skill {
+  display: flex;
+  background: #2d3970;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 16px;
+  text-align: left;
+  border-radius: 19px;
+  box-shadow: 0 4px #151c42;
+  font-size: 19px;
+}
+.skill .sprite { width: 52px; height: 52px }
+#mathConfig fieldset { border: none; padding: 0; margin: 0; min-width: 0 }
+#mathConfig legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+#mathConfig .math-operation-grid { gap: 12px; grid-template-columns: repeat(4, minmax(0,1fr)); margin: 0 }
+#mathConfig .math-operation-btn { display: flex; align-items: center; flex-direction: row; justify-content: center; padding: 12px 6px; gap: 8px; min-height: 0 }
+#mathConfig .math-operation-btn strong { font-size: 17px }
+#mathConfig .math-operation-symbol { width: 34px; height: 34px; font-size: 24px; border-radius: 11px }
+#mathConfig .math-config-operation-description { margin: 21px 0 14px; color: #cbd1fb }
+#mathConfig .math-level-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 12px }
+#mathConfig .math-level-btn { display: flex; flex-direction: column; border-radius: 20px; background: #283362; padding: 15px; gap: 8px }
+#mathConfig .math-level-btn strong { overflow-wrap: anywhere }
+#mathConfig .math-level-btn small, #mathConfig .math-config-note { color: #cbd1fb }
+#mathConfig .math-level-go { color: #86ffdb; margin-top: auto }
+#mathConfig .math-config-note { margin: 20px 0 }
+#mathConfig button:focus-visible { outline: 3px solid #ffe37c }
+.math-help { justify-content: center }
+.math-hint { width: 100%; background: #ffffff0a; border-radius: 18px; padding: 14px; color: #ffe683; font-size: 18px }
+.math-model { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px }
+.math-model span { display: inline-grid; grid-template-columns: repeat(5, 10px); gap: 4px; padding: 6px; border-radius: 8px; background: #131c41 }
+.math-model i { width: 10px; height: 10px; background: #ffd86a; border-radius: 50% }
+.math-model .other i { background: #56efd8 }
+.math-model .removed i { background: transparent; border: 2px solid #ff9494 }
+.math-shell .math-choice-btn { font-size: clamp(27px, 5vw, 40px) }
+.math-shell .math-feedback.wrong { color: #ffcca2 }
+.math-shell .math-submit-btn { font-size: 19px }
+.math-shell .math-board { gap: 14px; grid-template-columns: minmax(0,1fr) }
+.math-shell .math-expression { margin: 0; line-height: 1.1 }
+.math-shell .math-hint + .math-answer-zone { width: min(100%, 580px); margin: 0 auto }
+.math-shell .math-board .launch { margin: 0 auto 7px }
+
+/* Aventura */
+#adventure { max-width: 800px; margin: 0 auto; padding: 0 16px 32px; text-align: center }
+.round-stars { gap: 5px }
+.round-stars .sprite { width: 33px; height: 33px }
+.round-stars .empty { filter: grayscale(1); opacity: .35 }
+#roundNumber { min-width: 78px; color: #d6dcff }
+.play-card, #spaceDialog {
+  border: 2px solid #a2bcff33;
+  box-shadow: 0 8px #080d2766;
+  border-radius: 32px;
+  background: linear-gradient(150deg,#273776,#242456);
+  padding: clamp(18px, 3.5vw, 37px);
+}
+.play-card .space-tools { justify-content: center }
+.play-card .eyebrow { margin-right: auto }
+.play-card h2 { margin: 22px auto 7px; font-size: clamp(26px, 4vw, 36px); line-height: 1.22; text-wrap: balance }
+#actionText { color: #ced7fe; font-size: 18px }
+#adventureBoard, #adventureAnswers { margin: 23px auto 0 }
+#adventureBoard:has(.story-model[hidden]) { margin: 0 }
+#challengeView .choice-row, .reward-actions { justify-content: center }
+.cosmos .option {
+  flex: 1;
+  max-width: 128px;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  min-height: 76px;
+  border-radius: 22px;
+  font-size: 35px;
+  background: #f6f5ff;
+  box-shadow: 0 5px #acb2f4;
+  color: #1d285e;
+  padding: 7px;
+  -webkit-text-stroke: .03em;
+}
+.option.retry { opacity: .5; text-decoration: line-through }
+.option.right { background: #7bffcb; box-shadow: 0 5px #2aaa97 }
+.choice-row button:disabled:not(.right), .cosmos .launch:disabled { opacity: .55 }
+.guide { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 28px }
+.guide img { width: 78px; transform: rotate(-12deg) }
+.guide p { padding: 13px 17px; text-align: left; color: #eceaff; background: #ffffff12; border-radius: 5px 18px 18px }
+.solved .guide p { color: #89ffdb; background: #77ffda11 }
+.play-card.solved .guide img { animation: cheer .45s ease-out }
+#continueBtn { margin: 16px 0 6px }
+.equation { font-size: 29px; color: #ffe689; margin-bottom: 16px }
+.ten-frame { display: grid; grid-template-columns: repeat(5, 1fr); max-width: 330px; gap: 7px; margin: 0 auto }
+.cosmos .cell {
+  display: grid;
+  place-items: center;
+  background: #161f49;
+  border-radius: 13px;
+  border: 2px dashed #59689a;
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  box-shadow: none;
+}
+.cell .sprite { position: absolute; width: 83%; height: 83% }
+.cell[aria-pressed=true] { border-color: #72ffdc; border-style: solid }
+.cell[aria-pressed=true] .sprite { opacity: .3 }
+.cell .counter { z-index: 1; font-size: 25px }
+.building .cell[aria-pressed=false] .sprite { visibility: hidden }
+.building .cell[aria-pressed=true] .sprite { opacity: 1; filter: hue-rotate(115deg) }
+.number-line, .pattern-line, .ships, .story-model { display: flex; justify-content: center; margin: 14px auto; align-items: center }
+.number-line { max-width: 585px; padding-top: 39px }
+.number-line span { position: relative; flex: 1; min-width: 0; padding-top: 15px; font-size: clamp(16px, 3vw, 24px); background: linear-gradient(#91acff,#91acff) top center/100% 4px no-repeat }
+.number-line span::before { position: absolute; content: ''; width: 4px; height: 18px; background: #91acff; top: -7px; left: calc(50% - 2px) }
+.number-line .origin { color: #95ffdf }
+.number-line .here { color: #ffdf62 }
+.number-line .here::before { background: #ffdf62 }
+.number-line .sprite { position: absolute; bottom: calc(100% + 8px); width: 43px; height: 43px; left: calc(50% - 22px) }
+.pattern-line { max-width: 550px; gap: 9px }
+.pattern-line > * { width: 0; flex: 1; max-width: 14%; min-width: 0; height: auto; aspect-ratio: 1 }
+.pattern-line span { display: grid; place-items: center; font-size: clamp(21px, 4vw, 31px); border: 2px dashed #afbcff; border-radius: 10px }
+.story-model, .ships { gap: 10px }
+.story-model { flex-wrap: wrap }
+.robots { display: flex; justify-content: center; max-width: 240px; flex-wrap: wrap; gap: 3px; padding: 8px; border: 2px dashed #8295cc; border-radius: 14px }
+.robots.gone { opacity: .4; position: relative }
+.robots.gone::after { position: absolute; content: ''; inset: 0; background: linear-gradient(to top left, transparent 48%, #ffa28c 49%, #ffa28c 51%, transparent 52%) }
+.cosmos .ship { flex: 1; display: grid; justify-items: center; padding: 8px 1px; max-width: 96px; background: #5647a7; font-size: 18px; color: #ffe579 }
+.ship .sprite { width: 80%; height: 60px; margin-bottom: 6px }
+.remaining { color: #fedb66; font-size: 22px }
+.reward-actions { flex-wrap: wrap; margin-block: 25px 10px }
+#rewardArt .sprite { width: 160px; height: 160px; animation: cheer .6s ease-out }
+#rewardArt .sprite, .planet-grid .sprite { filter: hue-rotate(var(--hue,0deg)) }
+
+/* Família e coleção */
+#spaceDialog { width: min(560px, 94vw); max-height: 90dvh; padding-top: 8px; color: #f4f4ff }
+#spaceDialog::backdrop { background: #090c2bba; backdrop-filter: blur(6px) }
+#spaceDialog .space-nav { min-height: 66px }
+#spaceDialog p { color: #d3ddff; margin: 10px auto; font-size: 16px }
+#spaceDialog h3 { color: #ffe887; margin: 18px 0 7px }
+#spaceDialog small { color: #bbc9ff }
+.profile-list { justify-content: center; gap: 6px }
+.profile-list .pill { flex: 1; padding: 6px }
+.profile-list .pill[aria-pressed=true] { background: #78eacf; color: #182b5f }
+.skill-table { width: 100%; border-collapse: collapse; font-size: 15px }
+.skill-table :is(th,td) { padding: 6px 3px; border-bottom: 1px solid #ffffff20; text-align: center }
+.skill-table th:first-child { text-align: left }
+.skill-table thead { color: #b8d1ff }
+.planet-grid { display: grid; grid-template-columns: repeat(4,1fr); text-align: center; gap: 15px 8px; margin: 20px auto }
+.planet-grid .sprite { width: 85%; height: auto; aspect-ratio: 1 }
+.planet-grid strong { display: block }
+.planet-grid .pick-planet, .planet-grid .locked { padding: 6px 0; min-width: 0; font-size: clamp(13px, 3.8vw, 16px) }
+.pick-planet[aria-pressed=true] { border: 2px solid #ffe584; background: #fff4bf20; color: #ffe584 }
+.planet-grid .locked { filter: grayscale(1); opacity: .6 }
+@keyframes hover-lumi { 50% { transform: translateY(-6px) rotate(3deg) } }
+@keyframes cheer { 50% { transform: scale(1.12) rotate(9deg) } }
+@media (max-width: 780px) {
+  .mode-buttons { gap: 16px 12px }
+  .cosmos .tile { border-radius: 22px }
+  .skill-list { grid-template-columns: repeat(2, 1fr) }
+  #mathConfig .math-operation-btn { flex-direction: column; gap: 4px }
+  #mathConfig .math-operation-btn strong { font-size: 15px }
+  .mission-copy { width: 65% }
+  .sky-art { left: 49% }
+  .sky-star { left: 9% }
+  .sky-star.tiny { left: 86% }
+}
+@media (max-width: 610px) {
+  #modeSelection, #mathConfig { padding-inline: 14px }
+  .cosmos { font-size: 16px }
+  .space-nav { min-height: 72px }
+  .space-tools { gap: 6px }
+  .cosmos .pill, #effectsBtn, #collectionBtn, .math-shell .pill { padding: 8px 10px; border-radius: 14px; gap: 5px; font-size: 15px; min-height: 44px }
+  .space-brand, #mathConfig .space-brand { gap: 5px; font-size: clamp(18px,5vw,24px) }
+  .space-brand .sprite { width: 1.4em; height: 1.4em }
+  .wide { display: none }
+  #familyBtn .sprite { width: 19px; height: 19px }
+  #collectionBtn .sprite { width: 19px; height: 19px }
+  .mission-banner { border-radius: 24px }
+  .mission-copy { padding: 21px 0 22px 5%; width: 66% }
+  .eyebrow { font-size: 11px; gap: 4px; letter-spacing: .09em }
+  .eyebrow .sprite { width: 21px; height: 21px }
+  #missionTitle { font-size: clamp(28px,8.3vw,41px); margin: 5px 0 8px }
+  .mission-copy p { max-width: 90%; font-size: 15px }
+  .cosmos .launch, .math-shell .launch { font-size: 17px; padding: 10px 16px; gap: 8px; border-radius: 14px; min-height: 46px }
+  .mission-copy .launch { margin: 15px 0 4px }
+  .sky-art { left: 54% }
+  .lumi { width: 108%; left: -5%; top: 7%; height: 92% }
+  .sky-art .sky-planet { top: 0; width: 32%; height: 23% }
+  .sky-star { left: 13%; top: 5%; width: 16%; height: 14% }
+  .sky-star.tiny { width: 14%; top: 78%; left: 72% }
+  .mode-buttons { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  #modeSelection .section-title, .section-title { margin: 23px 0 13px; font-size: 22px }
+  .cosmos .tile { flex-direction: column; padding: 9px 3px; gap: 1px; font-size: 18px; border-radius: 19px }
+  .tile .sprite { width: 56px; height: 56px }
+  #mathConfig .mini-launch { gap: 10px; padding: 12px 14px }
+  .mini-launch .sprite { width: 44px; height: 44px }
+  .mini-launch strong { font-size: 19px }
+  .mini-launch small { font-size: 13px }
+  .skill-list { gap: 12px 10px }
+  .cosmos .skill { padding: 10px 5px; gap: 6px; border-radius: 16px; font-size: 15px; line-height: 1.2 }
+  .skill .sprite { width: 37px; height: 37px }
+  #mathConfig .math-operation-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+  #mathConfig .math-operation-btn { flex-direction: row; padding: 9px 4px; gap: 6px }
+  #mathConfig .math-level-grid { grid-template-columns: 1fr 1fr }
+  #mathConfig .math-level-btn { padding: 12px }
+  #adventure { padding-inline: 10px }
+  .round-stars { gap: 2px }
+  .round-stars .sprite { width: 25px; height: 25px }
+  #roundNumber { min-width: 55px }
+  .play-card { padding: 14px 12px 20px; border-radius: 24px }
+  .play-card .eyebrow { max-width: 111px; text-align: left; margin-left: 4px }
+  .play-card h2 { margin-top: 15px; font-size: 25px }
+  #actionText { font-size: 16px }
+  #adventureBoard, #adventureAnswers { margin-top: 17px }
+  .ten-frame { max-width: 260px; gap: 5px }
+  .equation { margin-bottom: 10px; font-size: 25px }
+  .cosmos .option { min-height: 61px; font-size: 29px; border-radius: 17px }
+  .guide { margin-top: 24px; gap: 4px }
+  .guide img { width: 57px }
+  .guide p { padding: 10px 12px; font-size: 15px }
+  .pattern-line, .ships { gap: 5px }
+  .ship .sprite { height: 42px }
+  #spaceDialog { padding: 8px 14px 20px; max-width: 96vw; font-size: 15px }
+  .skill-table, #spaceDialog p { font-size: 14px }
+  .math-shell .math-board { gap: 10px; padding: 15px 10px }
+  .math-shell .math-mascot { height: 52px; width: 52px; font-size: 34px }
+  .math-shell .math-level-copy p, .math-shell .math-level-copy .math-kicker { display: none }
+  .math-shell .math-input-form { grid-template-columns: 1fr auto; gap: 8px }
+  .math-shell .math-answer-input { font-size: 24px; padding: 8px }
+  .math-shell .math-submit-btn { font-size: 16px; padding-inline: 8px }
+}
+@media (max-width: 370px) {
+  .space-brand .sprite, #mathConfig .space-brand .sprite, #familyBtn .sprite { display: none }
+  #modeSelection, #mathConfig { padding-inline: 10px }
+  .mission-copy .launch { font-size: 15px; padding-inline: 10px }
+  .cosmos .pill, #effectsBtn, #collectionBtn { padding-inline: 8px }
+  .play-card .pill { font-size: 14px; padding-inline: 6px }
+  #mathConfig .math-operation-btn strong { font-size: 13px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}

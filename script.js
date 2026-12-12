@@ -17,10 +17,11 @@ import { initGameListeners }   from './modules/game.js';
 import { initModeListeners }   from './modules/mode.js';
 import { initWritingGlobals }  from './modules/writing.js';
 import { initFlagsListeners }  from './modules/flags.js';
+import { initAdventure }       from './modules/adventure.js';
 import { initMathListeners }   from './modules/math.js';
 
 // ── Constantes de versão (devem vir antes de qualquer uso) ─────────────────
-const SERVICE_WORKER_VERSION = '2.3.5';
+const SERVICE_WORKER_VERSION = '2.4.0';
 const SERVICE_WORKER_RELOAD_KEY = 'aprendizado-sw-reloaded-version';
 let controllerChangeHandled = false;
 
@@ -46,6 +47,8 @@ initWritingGlobals();     // Expõe window.handleLetterClick e window.handleSlot
 initFlagsListeners();     // Configuração e partida Bandeiras do Mundo
 initMathListeners();      // Partida Matemática: níveis, respostas e progressão
 
+initAdventure();
+
 function requestSkipWaiting(registration) {
   if (registration?.waiting) {
     registration.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -53,6 +56,10 @@ function requestSkipWaiting(registration) {
 }
 
 let pendingUpdateRegistration = null;
+el.homeUpdateBtn.addEventListener('click', () => {
+  el.homeUpdateBtn.disabled = true;
+  updateAppBtn.click();
+});
 const updateAppBtn = document.getElementById('updateAppBtn');
 
 if (updateAppBtn) {
@@ -73,6 +80,7 @@ function showUpdateButton(registration) {
   if (!updateAppBtn || !registration?.waiting) return;
   pendingUpdateRegistration = registration;
   updateAppBtn.hidden = false;
+  el.homeUpdateBtn.hidden = false;
 }
 
 function watchServiceWorkerInstallation(registration) {
@@ -100,7 +108,12 @@ function watchServiceWorkerInstallation(registration) {
 }
 
 function reloadOnceOnControllerChange() {
+  let wasControlled = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!wasControlled) {
+      wasControlled = true;
+      return;
+    }
     if (controllerChangeHandled) return;
     controllerChangeHandled = true;
 

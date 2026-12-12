@@ -82,6 +82,7 @@ export function setMode(mode) {
   updateProgress();
   updateLanguageSelectorVisibility();
   el.modeSelection.classList.add('hidden');
+  window.scrollTo(0, 0);
 }
 
 // ── Listeners de seleção de modo ─────────────────────────────────────────
@@ -160,6 +161,7 @@ export function initModeListeners() {
   // ── Botão "Trocar" ────────────────────────────────────────────────────────
   el.changeModeBtn.addEventListener('click', () => {
     el.modeSelection.classList.remove('hidden');
+    window.scrollTo(0, 0);
   });
 
   // ── Seletor de idioma ─────────────────────────────────────────────────────

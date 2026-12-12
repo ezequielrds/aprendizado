@@ -383,3 +383,37 @@ export function isCorrectMathAnswer(value, problem) {
   const text = String(value ?? '').trim();
   return /^-?\d+$/u.test(text) && Number(text) === Number(problem.answer);
 }
+
+/** Texto e modelo de contagem para a ajuda do treino livre. */
+export function describeMathProblem({ left, right, operator, answer }) {
+  const spoken = { '+': 'mais', '-': 'menos', '×': 'vezes', '÷': 'dividido por' };
+  const question = `Quanto é ${left} ${spoken[operator]} ${right}?`;
+  const equation = `${left} ${operator === '-' ? '−' : operator} ${right} = ${answer}`;
+  let tip;
+  let groups = [];
+  if (operator === '×') {
+    tip = left && right ? `Monte ${left} grupos de ${right} e conte de ${right} em ${right}.`
+      : 'Se um dos fatores for zero, não sobra nenhum objeto para contar.';
+    if (left && right) groups = Array(left).fill(right);
+  } else if (operator === '÷') {
+    tip = `Reparta ${left} em ${right} grupos iguais. Quanto fica em cada grupo?`;
+    if (left) groups = Array(right).fill(answer);
+  } else if (Math.max(left, right, answer) <= 10) {
+    const add = operator === '+';
+    tip = add ? `Comece no ${left} e avance ${right}. Conte todos os pontos.`
+      : `Comece no ${left} e volte ${right}. Conte só os pontos cheios.`;
+    groups = [add ? left : answer, right];
+  } else {
+    const a = left % 10, b = right % 10;
+    const tensLeft = left - a, tensRight = right - b;
+    if (operator === '+') {
+      const regroup = a + b >= 10 ? ' Troque 10 unidades por uma dezena.' : '';
+      tip = `Junte as unidades (${a} + ${b}) e as dezenas (${tensLeft} + ${tensRight}).${regroup}`;
+    } else if (a < b) {
+      tip = `Troque uma dezena por 10 unidades. Faça ${a + 10} − ${b} e depois ${tensLeft - 10} − ${tensRight}. Junte os resultados.`;
+    } else {
+      tip = `Tire as unidades (${a} − ${b}) e as dezenas (${tensLeft} − ${tensRight}). Junte os resultados.`;
+    }
+  }
+  return { question, equation, tip, groups };
+}

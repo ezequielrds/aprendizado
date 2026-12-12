@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 360">
+  <defs>
+    <linearGradient id="suit" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#ddf6ff"/><stop offset="1" stop-color="#87adef"/></linearGradient>
+    <linearGradient id="fur" x2=".2" y2="1"><stop stop-color="#ffcb4e"/><stop offset=".65" stop-color="#ff8633"/><stop offset="1" stop-color="#ee5124"/></linearGradient>
+    <radialGradient id="glass" cx=".25" cy=".2" r=".85"><stop stop-color="#7eeaff"/><stop offset=".44" stop-color="#1983d1"/><stop offset="1" stop-color="#222664"/></radialGradient>
+    <linearGradient id="ear" x2="0" y2="1"><stop stop-color="#86334c"/><stop offset="1" stop-color="#ff9570"/></linearGradient>
+    <path id="eye" d="M-11 0a11 15 0 1 0 22 0a11 15 0 1 0-22 0" fill="#311e45"/>
+    <g id="boot" stroke="#192966" stroke-width="6">
+      <rect width="44" height="64" rx="19" fill="url(#suit)"/>
+      <path d="M0 37h43v15H0z" fill="#6b60ea"/>
+      <path d="M2 48h40q20 3 17 25H1q-8-14 1-25Z" fill="url(#suit)"/>
+      <rect y="69" x="-2" width="63" height="9" rx="4" fill="#4841b3"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round" transform="rotate(10 188 180)">
+    <!-- Cauda, mochila e botas -->
+    <path fill="url(#fur)" stroke="#312163" stroke-width="7" d="M164 255C94 296 98 201 28 220c35 35-13 122 100 112q62-8 65-63Z"/>
+    <path fill="#fff5cd" d="M35 222q36-5 57 29l-22-6 11 23-26-9-8 17q-2-41-12-54"/>
+    <rect x="95" y="175" width="105" height="97" rx="26" fill="#7361e9" stroke="#192966" stroke-width="7"/>
+    <use href="#boot" transform="translate(143 241) rotate(24 23 0)"/>
+    <use href="#boot" transform="translate(180 246) rotate(-29 23 0)"/>
+    <!-- Patas -->
+    <g fill="url(#suit)" stroke="#192966" stroke-width="6">
+      <path d="M136 212q-40 39-62 19l-10-8q-20-3-21 13-16 6-10 21l17 14q45 26 102-17Z"/>
+      <path d="M223 219q48-7 57-51l-6-22q-1-17 12-16l10 8 1-22q9-16 19-1l4-14q13-9 16 5l-2 17q17-12 19 2l-6 30q-4 16-22 26-10 71-98 82Z"/>
+      <path d="M71 230q-6 24-23 35l14 8q19-13 23-38Z" fill="#7263ec"/>
+      <path d="M279 163q26 18 51 13l-6 17q-25 7-49-14Z" fill="#7263ec"/>
+      <path d="M135 182h81q40 34 20 94-51 26-112 0-17-42 11-94Z"/>
+    </g>
+    <rect x="150" y="222" width="63" height="42" rx="12" fill="#35438c" stroke="#a3caec" stroke-width="5"/>
+    <circle cx="165" cy="237" r="5" fill="#4bfed8"/><circle cx="180" cy="237" r="5" fill="#ffb92d"/>
+    <path d="M163 250h35" stroke="#899aff" stroke-width="5"/>
+    <ellipse cx="178" cy="202" rx="70" ry="19" fill="#564bd0" stroke="#182459" stroke-width="6"/>
+    <!-- Capacete e rosto -->
+    <g transform="rotate(-17 164 123)">
+      <rect x="43" y="91" width="247" height="74" rx="26" fill="#8c8dff" stroke="#192960" stroke-width="7"/>
+      <path d="M53 117C53-23 277-22 277 117c0 69-52 90-112 90S53 183 53 117Z" fill="url(#suit)" stroke="#18225a" stroke-width="7"/>
+      <path d="M67 117c0-119 196-120 196 0q0 74-98 74-98-1-98-74Z" fill="url(#glass)" stroke="#3a4c97" stroke-width="5"/>
+      <path fill="url(#fur)" stroke="#662c48" stroke-width="4" d="M98 118Q76 30 96 49l43 34q8-6 21-7l-7-14q14 1 25 14l10 6q59-56 54-18l-9 55 15 18q-5 48-83 51-73-2-83-51Z"/>
+      <path fill="url(#ear)" d="m102 70 27 21-21 16Zm128 0-29 21 21 15Z"/>
+      <path fill="#fff4d8" d="M86 136q43-19 79 16 45-40 80-17-8 47-80 50-66-3-79-49Z"/>
+      <use href="#eye" x="131" y="122"/><use href="#eye" x="200" y="122"/>
+      <g fill="white"><circle cx="128" cy="116" r="4.4"/><circle cx="197" cy="116" r="4.4"/></g>
+      <path fill="#412039" d="M157 140q9-7 18 0-9 16-18 0m-7 12q15 7 31 0-14 35-31 0"/>
+      <path d="M157 162q8-7 16 0-8 11-16 0" fill="#ff7c88"/>
+      <g fill="#ff8a76"><ellipse cx="111" cy="144" rx="11" ry="5"/><ellipse cx="220" cy="144" rx="11" ry="5"/></g>
+      <path d="M125 47q30-18 62-10" fill="none" stroke="#fff" opacity=".75" stroke-width="8"/>
+      <path d="M76 115q-1-16 6-30m171 34-3 12" stroke="#fff" opacity=".6" stroke-width="6"/>
+    </g>
+  </g>
+</svg>

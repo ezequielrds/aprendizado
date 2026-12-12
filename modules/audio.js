@@ -1,3 +1,4 @@
+import { state } from './state.js';
 import { setMessage } from './ui.js';
 
 // ── Efeito sonoro de acerto ────────────────────────────────────────────────
@@ -6,6 +7,7 @@ import { setMessage } from './ui.js';
  * Toca um breve som de acerto via Web Audio API.
  */
 export function playSuccessSound() {
+  if (!state.effects) return;
   if (typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined') {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const ctx        = new AudioCtx();
@@ -20,6 +22,7 @@ export function playSuccessSound() {
     gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
 
+    oscillator.onended = () => ctx.close().catch(() => {});
     oscillator.start(ctx.currentTime);
     oscillator.stop(ctx.currentTime + 0.3);
   }
@@ -45,6 +48,7 @@ const encouragements = [
 export function playEncouragement() {
   const item = encouragements[Math.floor(Math.random() * encouragements.length)];
   setMessage(item.text, 'win');
+  if (!state.effects) return;
   try {
     const audio = new Audio(item.audio);
     audio.play().catch(e => console.warn('Autoplay prevented or audio missing:', e));

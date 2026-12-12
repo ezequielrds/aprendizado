@@ -6,7 +6,7 @@ import test from 'node:test';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 function makeEl() {
-  return new Proxy({ style: {}, classList: { add() {}, remove() {} } }, {
+  return new Proxy({ style: { setProperty() {} }, classList: { add() {}, remove() {} } }, {
     get(target, prop) {
       if (prop in target) return target[prop];
       if (prop === 'addEventListener' || prop === 'setAttribute' || prop === 'removeEventListener') return () => {};

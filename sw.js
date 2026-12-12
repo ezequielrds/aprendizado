@@ -1,8 +1,15 @@
-const CACHE_NAME = 'aprendizagem-cache-v34';
+const CACHE_NAME = 'aprendizagem-cache-v35';
 const APP_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './space.css',
+  './assets/space/lumi.svg',
+  './assets/space/sprites.svg',
+  './assets/space/nunito.woff',
+  './assets/space/OFL.txt',
+  './modules/adventureLogic.js',
+  './modules/adventure.js',
   './script.js',
   './manifest.webmanifest',
   './words.json',
@@ -284,11 +291,8 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       await cache.addAll(APP_ASSETS);
-      // Assume o controle assim que o shell do app estiver em cache,
-      // para a atualização ser aplicada (reload) sem esperar as 193 bandeiras.
-      self.skipWaiting();
-      // As bandeiras continuam sendo cacheadas em segundo plano; o app
-      // já recarregou com a nova versão e o fetch handler as recupera sob demanda.
+      // A instalação inicial ativa naturalmente. Em atualizações, aguarde
+      // SKIP_WAITING da interface para não interromper uma partida.
       await precacheFlags(cache);
     })()
   );
@@ -298,13 +302,13 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.map((key) => {
-        if (key !== CACHE_NAME) {
+        if (/^aprendizagem-cache-v\d+$/.test(key) && key !== CACHE_NAME) {
           return caches.delete(key);
         }
       }))
     )
   );
-  self.clients.claim();
+  event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('fetch', (event) => {

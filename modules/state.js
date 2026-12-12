@@ -1,3 +1,8 @@
+// Em navegadores com armazenamento bloqueado, o jogo ainda abre.
+function readScore(storage, key) {
+  try { return globalThis[storage].getItem(key); } catch { return null; }
+}
+
 // ── Estado mutável do jogo ─────────────────────────────────────────────────
 export const state = {
   // Dados carregados dos JSONs
@@ -13,6 +18,12 @@ export const state = {
   numbersRange: { min: 0, max: 10 },
 
   // Estado do treino de Matemática (operação + nível escolhidos)
+  adventure: null,
+  progress: null,
+  profile: 0,
+  effects: true,
+  progressSaved: true,
+  mathPendingOperation: 'addition',
   mathOperation: 'addition',
   mathLevel: 0,
   mathScore: 0,
@@ -20,7 +31,7 @@ export const state = {
   mathAnswered: 0,
   mathQuestion: null,
   mathLastSignature: '',
-  mathQuestionStatus: 'idle', // 'idle' | 'answering' | 'transitioning'
+  mathQuestionStatus: 'idle', // 'idle' | 'answering' | 'transitioning' | 'review'
   mathGameStarted: false,
   mathRunId: 0,
   mathPreviousGameMode: 'syllables',
@@ -58,7 +69,7 @@ export const state = {
   flagsMapZoomLevel: 0,
 
   // Preferências
-  selectedLanguage: localStorage.getItem('selectedLanguage') || 'pt-BR',
+  selectedLanguage: readScore('localStorage', 'selectedLanguage') || 'pt-BR',
 
   // Estado do jogo
   words: [],           // itens ativos (sempre no formato interno de cada modo)
@@ -67,14 +78,14 @@ export const state = {
   usedHelp: false,     // se o jogador usou ajuda na rodada atual
   streak: 0,           // sequência de acertos sem ajuda
   high: Number(
-    sessionStorage.getItem('learningStarsHighScore') ||
-    sessionStorage.getItem('readingStarsHighScore') ||
+    readScore('sessionStorage', 'learningStarsHighScore') ||
+    readScore('sessionStorage', 'readingStarsHighScore') ||
     0
   ),
   syllablesClicked: new Set(),
   totalWords: Number(
-    localStorage.getItem('learningTotalItems') ||
-    localStorage.getItem('readingTotalWords') ||
+    readScore('localStorage', 'learningTotalItems') ||
+    readScore('localStorage', 'readingTotalWords') ||
     0
   ),
   sessionWords: 0,
@@ -222,6 +233,48 @@ export const el = {
   flagsHintCount:    document.getElementById('flagsHintCount'),
   flagsPercent:      document.getElementById('flagsPercent'),
   flagsResultMessage:document.getElementById('flagsResultMessage'),
+  featuredPlanet: document.getElementById('featuredPlanet'),
+  homeUpdateBtn: document.getElementById('homeUpdateBtn'),
+  collectionBtn: document.getElementById('collectionBtn'),
+  starTotal: document.getElementById('starTotal'),
+  familyBtn: document.getElementById('familyBtn'),
+  profileName: document.getElementById('profileName'),
+  effectsBtn: document.getElementById('effectsBtn'),
+  dailyBtn: document.getElementById('dailyBtn'),
+  dailyText: document.getElementById('dailyText'),
+  dailyLabel: document.getElementById('dailyLabel'),
+  mathFamilyBtn: document.getElementById('mathFamilyBtn'),
+  guidedBtn: document.getElementById('guidedBtn'),
+  guidedText: document.getElementById('guidedText'),
+  skillList: document.getElementById('skillList'),
+  mathListenBtn: document.getElementById('mathListenBtn'),
+  mathHintLabel: document.getElementById('mathHintLabel'),
+  mathHintBtn: document.getElementById('mathHintBtn'),
+  mathHint: document.getElementById('mathHint'),
+  mathNextBtn: document.getElementById('mathNextBtn'),
+  adventure: document.getElementById('adventure'),
+  leaveAdventure: document.getElementById('leaveAdventure'),
+  roundStars: document.getElementById('roundStars'),
+  roundNumber: document.getElementById('roundNumber'),
+  challengeView: document.getElementById('challengeView'),
+  skillName: document.getElementById('skillName'),
+  listenBtn: document.getElementById('listenBtn'),
+  hintBtn: document.getElementById('hintBtn'),
+  adventureTitle: document.getElementById('adventureTitle'),
+  actionText: document.getElementById('actionText'),
+  adventureBoard: document.getElementById('adventureBoard'),
+  adventureAnswers: document.getElementById('adventureAnswers'),
+  adventureMessage: document.getElementById('adventureMessage'),
+  continueBtn: document.getElementById('continueBtn'),
+  rewardView: document.getElementById('rewardView'),
+  rewardArt: document.getElementById('rewardArt'),
+  rewardTitle: document.getElementById('rewardTitle'),
+  rewardText: document.getElementById('rewardText'),
+  finishBtn: document.getElementById('finishBtn'),
+  againBtn: document.getElementById('againBtn'),
+  spaceDialog: document.getElementById('spaceDialog'),
+  dialogHeading: document.getElementById('dialogHeading'),
+  dialogContents: document.getElementById('dialogContents'),
   mathConfig:       document.getElementById('mathConfig'),
   mathOperationGrid: document.getElementById('mathOperationGrid'),
   mathConfigOperationDescription: document.getElementById('mathConfigOperationDescription'),
