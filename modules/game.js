@@ -17,20 +17,18 @@ import { getVoiceForLanguage }                               from './speech.js';
  * e atualiza toda a interface.
  */
 export function loadNewWord() {
+  clearTimeout(state.practiceTimer);
+  state.practiceTimer = null;
+  el.correctBtn.disabled = false;
+  el.nextBtn.disabled = false;
   nextFromDeck();
   state.usedHelp = false;
   state.syllablesClicked.clear();
-  el.speakBtn.style.display = 'none';
-
-  if (state.gameMode === 'writing') {
-    el.helpBtn.style.display  = 'none';
-    el.correctBtn.style.display = 'none';
-    el.nextBtn.style.display  = 'none';
-    el.speakBtn.style.display = 'none';
-  } else {
-    el.correctBtn.style.display = '';
-    el.nextBtn.style.display    = '';
-  }
+  const writing = state.gameMode === 'writing';
+  const reading = state.gameMode === 'syllables' || state.gameMode === 'phrases';
+  el.speakBtn.style.display = (reading || writing) ? 'none' : '';
+  el.correctBtn.hidden = !reading;
+  el.nextBtn.hidden = writing;
 
   const w = state.words[state.deck[state.idx]];
   renderWord(w, false);
@@ -42,8 +40,14 @@ export function loadNewWord() {
   } else {
     el.wordDifficulty.style.display   = 'block';
     el.wordDifficulty.textContent      = difficulty.text;
-    el.wordDifficulty.style.color      = difficulty.color;
   }
+}
+
+// A mesma rodada só pode pontuar uma vez, inclusive durante a animação.
+export function advanceAfterFeedback(delay) {
+  el.correctBtn.disabled = true;
+  el.nextBtn.disabled = true;
+  state.practiceTimer = setTimeout(loadNewWord, delay);
 }
 
 // ── Listeners dos controles principais do jogo ────────────────────────────
@@ -54,12 +58,12 @@ export function loadNewWord() {
 export function initGameListeners() {
 
   // ── "Acertei sozinho(a)" ─────────────────────────────────────────────────
-  el.correctBtn.addEventListener('click', () => {
+  function awardItem() {
     if (state.usedHelp) {
       state.streak = 0;
       renderStreak(state.streak);
       setMessage('Boa! Tente acertar a próxima sem ajuda para ganhar pontos. 🎯', 'muted');
-      setTimeout(loadNewWord, 650);
+      advanceAfterFeedback(650);
       return;
     }
     state.streak++;
@@ -79,31 +83,15 @@ export function initGameListeners() {
     setMessage(message, 'win');
     updateHighScore();
     checkAchievements();
-    setTimeout(loadNewWord, 650);
-  });
+    advanceAfterFeedback(650);
+  }
+  el.correctBtn.addEventListener('click', awardItem);
 
   // ── "Próxima" ─────────────────────────────────────────────────────────────
   el.nextBtn.addEventListener('click', () => {
     // Modos em que "Próxima" equivale a acertar (não há resposta certa/errada explícita)
     if (state.gameMode === 'letters' || state.gameMode === 'numbers' || state.gameMode === 'colors') {
-      state.streak++;
-      state.totalWords++;
-      state.sessionWords++;
-      localStorage.setItem('learningTotalItems', String(state.totalWords));
-      el.word.classList.add('bounce');
-      setTimeout(() => el.word.classList.remove('bounce'), 600);
-      animateMascot('happy');
-      playSuccessSound();
-      renderStreak(state.streak);
-      updateProgress();
-      let message = getEncouragingMessage() + ' +1 🎯';
-      if (state.streak === 3)  message = '🔥 3 seguidas! Você está pegando fogo!';
-      else if (state.streak === 5)  message = '⚡ 5 seguidas! Incrível!';
-      else if (state.streak === 10) message = '💫 10 seguidas! FENOMENAL!';
-      setMessage(message, 'win');
-      updateHighScore();
-      checkAchievements();
-      setTimeout(loadNewWord, 650);
+      awardItem();
       return;
     }
 
@@ -122,10 +110,12 @@ export function initGameListeners() {
   el.shuffleBtn.addEventListener('click', () => {
     buildDeck();
     loadNewWord();
+    el.practiceSettings.close();
     setMessage('Lista embaralhada novamente.');
   });
 
   // ── "Usar lista" (lista customizada) ─────────────────────────────────────
+  el.wordsInput.addEventListener('input', () => el.wordsInput.setCustomValidity(''));
   el.loadBtn.addEventListener('click', () => {
     const raw   = el.wordsInput.value.trim();
     const parts = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
@@ -134,29 +124,34 @@ export function initGameListeners() {
     if (state.gameMode === 'syllables') {
       onlyValid = parts.filter(w => SYLLABLE_PATTERN.test(w));
       if (!onlyValid.length) {
-        setMessage('Nenhuma palavra válida encontrada. Use hífens para separar sílabas (ex.: ca-sa).', 'danger');
+        el.wordsInput.setCustomValidity('Nenhuma palavra válida encontrada. Use hífens para separar sílabas (ex.: ca-sa).');
+        el.wordsInput.reportValidity();
         return;
       }
     } else if (state.gameMode === 'letters') {
       onlyValid = parts.filter(w => LETTER_PATTERN.test(w));
       if (!onlyValid.length) {
-        setMessage('Nenhuma letra válida encontrada. Digite apenas letras individuais.', 'danger');
+        el.wordsInput.setCustomValidity('Nenhuma letra válida encontrada. Digite apenas letras individuais.');
+        el.wordsInput.reportValidity();
         return;
       }
     } else if (state.gameMode === 'numbers') {
       onlyValid = parts.filter(w => NUMBER_PATTERN.test(w));
       if (!onlyValid.length) {
-        setMessage('Nenhum número válido encontrado. Digite apenas números.', 'danger');
+        el.wordsInput.setCustomValidity('Nenhum número válido encontrado. Digite apenas números.');
+        el.wordsInput.reportValidity();
         return;
       }
     } else {
       onlyValid = parts.filter(w => w.length > 0);
       if (!onlyValid.length) {
-        setMessage('Nenhuma frase válida encontrada. Digite pelo menos uma frase.', 'danger');
+        el.wordsInput.setCustomValidity('Nenhuma frase válida encontrada. Digite pelo menos uma frase.');
+        el.wordsInput.reportValidity();
         return;
       }
     }
 
+    el.practiceSettings.close();
     state.words = onlyValid;
     buildDeck();
     loadNewWord();
@@ -166,10 +161,15 @@ export function initGameListeners() {
   // ── Alternar maiúsculas/minúsculas ────────────────────────────────────────
   el.toggleCaseBtn.addEventListener('click', () => {
     document.body.classList.toggle('uppercase-mode');
+    el.practiceSettings.close();
   });
 
   // ── Botão "Ouvir" (palavra completa) ─────────────────────────────────────
   el.speakBtn.addEventListener('click', () => {
+    if (['letters', 'numbers', 'colors'].includes(state.gameMode)) {
+      el.word.querySelector('button').click();
+      return;
+    }
     if (!('speechSynthesis' in window)) {
       setMessage('Recurso de voz não suportado neste navegador.', 'warn');
       return;
@@ -196,11 +196,11 @@ export function initGameListeners() {
     if (state.gameMode === 'writing' || state.gameMode === 'flags' || state.gameMode === 'math') return; // modos com interação própria
     if (e.key === 'Enter') {
       e.preventDefault();
-      el.correctBtn.click();
+      (el.correctBtn.hidden ? el.nextBtn : el.correctBtn).click();
     } else if (e.key === ' ') {
       e.preventDefault();
       el.nextBtn.click();
-    } else if (e.key.toLowerCase() === 'h') {
+    } else if (e.key.toLowerCase() === 'h' && el.helpBtn.style.display !== 'none') {
       e.preventDefault();
       el.helpBtn.click();
     }

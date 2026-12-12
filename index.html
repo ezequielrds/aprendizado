@@ -11,21 +11,51 @@
   <title>Aprendizado</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=1.3.0">
-  <link rel="stylesheet" href="space.css?v=2.4.1">
+  <link rel="stylesheet" href="styles.css?v=1.4.0">
+  <link rel="stylesheet" href="space.css?v=2.5.0">
 </head>
 
 <body>
-  <div class="app">
-    <header class="app-header">
-      <!-- Row 1: Branding + Essential Controls -->
-      <div class="header-row">
-        <div class="brand">
-          <div class="logo" aria-hidden="true"><span>🔤</span></div>
-          <h1>Aprendizado</h1>
-          <span id="appVersion" class="app-version" aria-label="Versão do aplicativo"></span>
+  <main class="app cosmos game-shell hidden" id="practice" aria-labelledby="practiceName">
+    <header class="game-nav">
+      <button id="changeModeBtn" class="pill home" type="button" aria-label="Início"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#home"></use></svg><span>Início</span></button>
+      <h1 class="game-title"><svg class="sprite" aria-hidden="true"><use id="practiceIcon" href="assets/space/sprites.svg#book"></use></svg><span id="practiceName">Palavras</span></h1>
+      <button id="settingsBtn" type="button" class="pill" aria-label="Ajustes da atividade" aria-haspopup="dialog" aria-controls="practiceSettings"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#settings"></use></svg><span class="wide">Ajustes</span></button>
+    </header>
+    <div class="game-hud">
+      <span>Nível <b id="levelDisplay">1</b></span>
+      <div class="route" aria-hidden="true"><div id="progressFill" class="route-fill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#rocket"></use></svg></div></div>
+      <span id="progressText">0 / 4</span>
+      <span class="score" aria-label="Sequência"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#star"></use></svg><b id="streakDisplay">0</b></span>
+    </div>
+    <section class="scene" aria-labelledby="practicePrompt">
+      <div class="scene-top">
+        <button type="button" id="mascot" class="pilot" aria-label="Ouvir incentivo da Lumi"><img src="assets/space/lumi.svg" alt="Lumi"></button>
+        <div>
+          <span id="wordDifficulty" class="scene-label"></span>
+          <h2 id="practicePrompt">Leia a palavra</h2>
         </div>
-        <div class="header-controls">
+        <svg class="sprite orbit-planet" aria-hidden="true"><use href="assets/space/sprites.svg#planet"></use></svg>
+      </div>
+      <div id="word" class="word" aria-live="polite"></div>
+      <div class="scene-tools">
+        <button id="helpBtn" class="pill">Mostrar sílabas</button>
+        <button id="speakBtn" class="pill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#sound"></use></svg> Ouvir</button>
+      </div>
+    </section>
+    <div class="practice-actions">
+      <button id="correctBtn" class="tile mint">Acertei ✓</button>
+      <button id="nextBtn" class="tile mango">Próxima ➜</button>
+    </div>
+    <div id="message" class="message" role="status"></div>
+    <div id="achievementPopup" class="achievement-popup" role="status"></div>
+    <dialog id="practiceSettings" class="cosmos" aria-labelledby="settingsTitle">
+      <header class="space-nav">
+        <h2 id="settingsTitle">Ajustes</h2>
+        <form method="dialog"><button class="pill" aria-label="Fechar">✕</button></form>
+      </header>
+      <div class="settings-tools">
+        <button id="toggleCaseBtn" class="pill" title="Alternar maiúsculas e minúsculas">Aa · Alternar caixa</button>
           <select id="languageSelector" class="language-selector" title="Selecionar idioma"
             aria-label="Selecionar idioma" style="display:none;">
             <option value="pt-BR">🇧🇷 Português</option>
@@ -37,93 +67,27 @@
           <button id="updateAppBtn" class="btn-update" type="button" hidden
             title="Nova versão disponível — tocar para atualizar"
             aria-label="Atualizar aplicativo para a nova versão">⬆ Atualizar</button>
-          <button id="changeModeBtn" class="btn-ghost btn-sm" title="Mudar modo de jogo"
-            aria-label="Mudar modo de jogo">🔄 Trocar</button>
-          <button id="toggleCaseBtn" class="btn-ghost btn-sm" title="Alternar Maiúsculas/Minúsculas"
-            aria-label="Alternar maiúsculas e minúsculas">Aa</button>
-        </div>
       </div>
-
-      <!-- Row 2: Status Chips + Actions -->
-      <div class="status-row">
-        <div class="stats-container">
-          <div class="stats">
-            <div class="stat" title="Nível atual">
-              <span>Nível</span>
-              <b id="levelDisplay">1</b><span class="medal">🏅</span>
-            </div>
-            <div class="stat" title="Sequência atual">
-              <span>Sequência</span>
-              <b id="streakDisplay">0</b><span class="star">🔥</span>
-            </div>
-            <div class="stat" title="Recorde desta sessão">
-              <span>Recorde</span>
-              <b id="highScore">0</b><span class="star">🔥</span>
-            </div>
-          </div>
-        </div>
-        <div class="status-actions">
-          <button id="resetRecordBtn" class="btn-icon-large" title="Zerar TUDO (nível, recorde e sequência)"
-            aria-label="Zerar nível, recorde e sequência">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
-              <path d="M21 3v5h-5"></path>
-              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
-              <path d="M8 16H3v5"></path>
-            </svg>
-          </button>
-          <div id="mascot" class="mascot">🐶</div>
-        </div>
-      </div>
-
-      <!-- Row 3: Progress Bar -->
-      <div class="progress-row">
-        <div class="progress-container">
-          <div class="progress-label">
-            <span>Progresso do Nível</span>
-            <span id="progressText">0 / 4</span>
-          </div>
-          <div class="progress-bar">
-            <div id="progressFill" class="progress-fill"></div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <section class="panel word-card" aria-live="polite">
-      <div id="wordDifficulty" class="word-difficulty">📖 Fácil</div>
-      <div id="word" class="word" aria-label="Palavra atual">—</div>
-      <div class="toolbar">
-        <button id="helpBtn" class="btn-help">Mostrar sílabas</button>
-        <button id="speakBtn" class="btn-ghost" title="Ouvir a palavra">🔈 Ouvir</button>
-      </div>
-      <div class="actions">
-        <button id="correctBtn" class="btn-good">Acertei sozinho(a) ✅</button>
-        <button id="nextBtn" class="btn-primary">Próxima palavra ➜</button>
-      </div>
-      <div id="message" class="message"></div>
-      <div id="achievementPopup" class="achievement-popup"></div>
-    </section>
-
     <details id="configSection" class="config">
       <summary id="configSummary">Carregar/editar lista de palavras (sílabas separadas por "-")</summary>
       <p id="configHelp" style="margin:10px 0 6px;color:var(--muted)">Separe por vírgula, ponto-e-vírgula ou quebra de
         linha. Ex.:
         <code>ca-sa</code>, <code>ho-ra</code>, <code>so-fá</code>
       </p>
-      <textarea id="wordsInput"></textarea>
+      <textarea id="wordsInput" aria-labelledby="configSummary"></textarea>
       <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap">
         <button id="loadBtn" class="btn-primary">Usar lista</button>
         <button id="shuffleBtn" class="btn-ghost">Embaralhar novamente</button>
         <button id="resetBtn" class="btn-ghost" title="Limpa pontuação da sessão">Zerar pontuação</button>
       </div>
     </details>
-
-    <footer>
-      Dica: use <b>Enter</b> para “Acertei” e <b>Barra de espaço</b> para “Próxima”.
-    </footer>
-  </div>
+      <p>Recorde da sessão <strong id="highScore">0</strong></p>
+      <div class="settings-tools">
+        <button id="resetRecordBtn" class="pill">Zerar nível, recorde e sequência</button>
+        <span id="appVersion" class="app-version" aria-label="Versão do aplicativo"></span>
+      </div>
+    </dialog>
+  </main>
 
   <div id="modeSelection" class="mode-overlay cosmos">
     <div class="mode-card">
@@ -169,51 +133,52 @@
     </div>
   </div>
 
-  <div id="numbersConfig" class="mode-overlay hidden">
+  <div id="numbersConfig" class="mode-overlay setup cosmos hidden" role="dialog" aria-modal="true" aria-labelledby="numbersTitle">
     <div class="mode-card">
-      <h2>Configurar Números</h2>
-      <p style="color:var(--muted); margin-bottom:20px">Escolha o intervalo de números para praticar:</p>
-      <div style="margin-bottom:20px">
-        <label for="minNumber" style="display:block; margin-bottom:8px">Número mínimo:</label>
-        <input type="range" id="minNumber" min="0" max="1000" value="0" style="width:100%">
-        <div id="minNumberValue" style="text-align:center; font-size:24px; font-weight:bold; margin-top:8px">0</div>
+      <div class="scene scene-top">
+        <img class="pilot" src="assets/space/lumi.svg" alt="">
+        <h2 id="numbersTitle">Números</h2>
+        <svg class="sprite orbit-planet" aria-hidden="true"><use href="assets/space/sprites.svg#planet"></use></svg>
       </div>
-      <div style="margin-bottom:30px">
-        <label for="maxNumber" style="display:block; margin-bottom:8px">Número máximo:</label>
-        <input type="range" id="maxNumber" min="1" max="1000" value="10" style="width:100%">
-        <div id="maxNumberValue" style="text-align:center; font-size:24px; font-weight:bold; margin-top:8px">10</div>
-      </div>
-      <div style="display:flex; gap:10px; justify-content:center">
-        <button id="confirmNumbersBtn" class="btn-primary" style="flex:1; max-width:200px">Confirmar</button>
-        <button id="cancelNumbersBtn" class="btn-ghost" style="flex:1; max-width:200px">Cancelar</button>
+      <p>Quais números vamos praticar?</p>
+      <label class="range-label" for="minNumber">De <output for="minNumber" id="minNumberValue">0</output></label>
+      <input id="minNumber" type="range" min="0" max="1000" value="0">
+      <label class="range-label" for="maxNumber">Até <output for="maxNumber" id="maxNumberValue">10</output></label>
+      <input id="maxNumber" type="range" min="1" max="1000" value="10">
+      <div class="setup-actions">
+        <button id="cancelNumbersBtn" class="pill">Voltar</button>
+        <button id="confirmNumbersBtn" class="launch">Começar ➜</button>
       </div>
     </div>
   </div>
 
-  <div id="writingConfig" class="mode-overlay hidden">
+  <div id="writingConfig" class="mode-overlay setup cosmos hidden" role="dialog" aria-modal="true" aria-labelledby="writingTitle">
     <div class="mode-card">
-      <h2>Configurar Escrita</h2>
-      <p style="color:var(--muted); margin-bottom:20px">Escolha quantas letras extras (distratoras) aparecem junto com as letras corretas:</p>
-      <div style="margin-bottom:30px">
-        <label for="extraLetters" style="display:block; margin-bottom:8px">Letras extras:</label>
-        <input type="range" id="extraLetters" min="0" max="5" value="2" style="width:100%">
-        <div id="extraLettersValue" style="text-align:center; font-size:24px; font-weight:bold; margin-top:8px">2</div>
+      <div class="scene scene-top">
+        <img class="pilot" src="assets/space/lumi.svg" alt="">
+        <h2 id="writingTitle">Escrita</h2>
+        <svg class="sprite orbit-planet" aria-hidden="true"><use href="assets/space/sprites.svg#planet"></use></svg>
       </div>
-      <div style="display:flex; gap:10px; justify-content:center">
-        <button id="confirmWritingBtn" class="btn-primary" style="flex:1; max-width:200px">Confirmar</button>
-        <button id="cancelWritingBtn" class="btn-ghost" style="flex:1; max-width:200px">Cancelar</button>
+      <p>Monte a palavra com as letras embaralhadas.</p>
+      <label class="range-label" for="extraLetters">Letras extras <output id="extraLettersValue" for="extraLetters">2</output></label>
+      <input id="extraLetters" type="range" min="0" max="5" value="2">
+      <div class="setup-actions">
+        <button id="cancelWritingBtn" class="pill">Voltar</button>
+        <button id="confirmWritingBtn" class="launch">Começar ➜</button>
       </div>
     </div>
   </div>
 
-  <div id="flagsConfig" class="mode-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="flagsConfigTitle">
+  <div id="flagsConfig" class="mode-overlay setup cosmos hidden" role="dialog" aria-modal="true" aria-labelledby="flagsConfigTitle">
     <div class="mode-card flags-config-card">
-      <div class="flags-config-icon" aria-hidden="true">🌍</div>
-      <h2 id="flagsConfigTitle">Bandeiras do Mundo</h2>
-      <p class="flags-config-intro">Descubra 30 países montando seus nomes com letras embaralhadas.</p>
+      <div class="scene scene-top">
+        <img class="pilot" src="assets/space/lumi.svg" alt="">
+        <h2 id="flagsConfigTitle">Bandeiras</h2>
+        <svg class="sprite orbit-planet" aria-hidden="true"><use href="assets/space/sprites.svg#planet"></use></svg>
+      </div>
+      <p>Descubra 30 países montando seus nomes.</p>
       <fieldset class="flags-extra-options">
-        <legend>Letras adicionais</legend>
-        <p>Escolha quantas letras distratoras aparecerão junto das letras corretas:</p>
+        <legend>Letras extras</legend>
         <div class="flags-extra-grid">
           <label><input type="radio" name="flagsExtraLetters" value="0"> <span>Nenhuma</span></label>
           <label><input type="radio" name="flagsExtraLetters" value="2" checked> <span>2 letras</span></label>
@@ -221,64 +186,51 @@
           <label><input type="radio" name="flagsExtraLetters" value="6"> <span>6 letras</span></label>
         </div>
       </fieldset>
-      <div class="flags-config-actions">
-        <button id="confirmFlagsBtn" class="btn-primary">Começar partida</button>
-        <button id="cancelFlagsBtn" class="btn-ghost">Voltar</button>
+      <p class="flags-config-note">Cada país vale 40 pontos. Cada dica custa 10.</p>
+      <div class="setup-actions">
+        <button id="cancelFlagsBtn" class="pill">Voltar</button>
+        <button id="confirmFlagsBtn" class="launch">Começar ➜</button>
       </div>
-      <p class="flags-config-note">Cada acerto vale até 40 pontos. Dicas reduzem 10 pontos cada.</p>
     </div>
   </div>
 
-  <div id="flagsGame" class="flags-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="flagsGameTitle">
-    <div class="flags-shell">
-      <header class="flags-header">
-        <button id="flagsHomeBtn" class="btn-ghost flags-home-btn" type="button">← Início</button>
-        <div class="flags-title-block">
-          <span class="flags-kicker">DESAFIO</span>
-          <h2 id="flagsGameTitle">Bandeiras do Mundo</h2>
-        </div>
-        <div class="flags-round-summary" aria-live="polite">
-          <strong id="flagsProgress">Bandeira 1 de 30</strong>
-          <span>Total: <b id="flagsTotal">0</b></span>
-        </div>
+  <div id="flagsGame" class="cosmos game-shell hidden" role="dialog" aria-modal="true" aria-labelledby="flagsGameTitle">
+      <header class="game-nav">
+        <button id="flagsHomeBtn" class="pill home" type="button" aria-label="Início"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#home"></use></svg><span>Início</span></button>
+        <h2 id="flagsGameTitle" class="game-title"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#globe"></use></svg>Bandeiras</h2>
+        <span class="score" aria-label="Total de pontos"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#star"></use></svg><b id="flagsTotal">0</b></span>
       </header>
-
-      <main id="flagsPlayingView" class="flags-playing-view">
-        <div class="flags-scorebar">
-          <div class="flags-score-chip">
-            <span>Pontos da rodada</span>
-            <strong id="flagsRoundPoints">40</strong>
-          </div>
-          <div class="flags-score-chip flags-hint-chip">
-            <span>Dicas usadas</span>
-            <strong id="flagsHintsUsed">0 / 4</strong>
-          </div>
+      <main id="flagsPlayingView">
+        <div class="game-hud">
+          <span id="flagsProgress">1 de 30</span>
+          <div class="route" aria-hidden="true"><div id="flagsProgressFill" class="route-fill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#rocket"></use></svg></div></div>
+          <span>Vale <b id="flagsRoundPoints">40</b> pontos</span>
         </div>
-
-        <section class="flags-board panel" aria-live="polite">
-          <div class="flags-image-wrap">
+        <section class="scene">
+          <div class="scene-top">
+            <img class="pilot" src="assets/space/lumi.svg" alt="">
+            <h3 id="flagsPrompt" aria-live="polite">Monte o nome do país</h3>
+            <svg class="sprite orbit-planet" aria-hidden="true"><use href="assets/space/sprites.svg#planet"></use></svg>
+          </div>
             <button id="flagsMapTrigger" class="flags-map-trigger" type="button" disabled
               aria-label="Abrir mapa regional depois de concluir a rodada" aria-controls="flagsMapPanel"
               aria-expanded="false">
               <img id="flagsImage" class="flags-image" alt="Bandeira do país a descobrir" decoding="async">
               <span class="flags-map-trigger-label">Mapa regional disponível após concluir</span>
             </button>
-          </div>
-          <p id="flagsPrompt" class="flags-prompt">Monte o nome do país</p>
-          <div id="flagsAnswer" class="flags-answer" aria-label="Resposta do país"></div>
-          <p id="flagsFeedback" class="flags-feedback" role="status" aria-live="assertive"></p>
-          <div id="flagsLetters" class="flags-letters" aria-label="Letras disponíveis"></div>
-          <div class="flags-edit-actions">
-            <button id="flagsDeleteBtn" class="btn-ghost" type="button">⌫ Apagar última</button>
-            <button id="flagsClearBtn" class="btn-ghost" type="button">Limpar letras</button>
-          </div>
-          <div class="flags-help-actions">
-            <button id="flagsHintBtn" class="btn-help" type="button">💡 Usar dica <span>(0/4)</span></button>
-            <button id="flagsRevealBtn" class="flags-reveal-btn" type="button">Mostrar resposta</button>
-          </div>
-          <button id="flagsNextBtn" class="btn-primary flags-next-btn hidden" type="button">Próxima bandeira ➜</button>
         </section>
-        <p class="flags-keyboard-tip">Teclado: digite uma letra para selecionar, <b>Backspace</b> apaga.</p>
+        <div id="flagsAnswer" class="flags-answer" aria-label="Resposta do país"></div>
+        <p id="flagsFeedback" class="flags-feedback" role="status" aria-live="assertive"></p>
+        <div class="flags-input">
+          <div id="flagsLetters" class="flags-letters" aria-label="Letras disponíveis"></div>
+          <div class="flags-controls">
+            <button id="flagsDeleteBtn" class="pill" type="button" aria-label="Apagar última letra">⌫ Apagar</button>
+            <button id="flagsClearBtn" class="pill" type="button">Limpar</button>
+            <button id="flagsHintBtn" class="pill" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#bulb"></use></svg>Dica <span id="flagsHintsUsed">0 / 4</span></button>
+          </div>
+          <button id="flagsRevealBtn" class="reveal" type="button">Mostrar resposta</button>
+        </div>
+        <button id="flagsNextBtn" class="launch hidden" type="button">Próxima bandeira ➜</button>
       </main>
 
       <section id="flagsMapPanel" class="flags-map-panel hidden" role="dialog"
@@ -315,7 +267,7 @@
       </section>
 
       <section id="flagsResultView" class="flags-result-view hidden" aria-labelledby="flagsResultTitle">
-        <div class="flags-result-icon" aria-hidden="true">🏁</div>
+        <img class="winner" src="assets/space/lumi.svg" alt="Lumi">
         <span class="flags-kicker">PARTIDA CONCLUÍDA</span>
         <h2 id="flagsResultTitle">Você percorreu o mundo!</h2>
         <div class="flags-result-total"><span id="flagsResultTotal">0</span><small>de 1.200 pontos</small></div>
@@ -327,11 +279,10 @@
           <div><strong id="flagsPercent">0%</strong><span>do máximo</span></div>
         </div>
         <div class="flags-result-actions">
-          <button id="flagsNewGameBtn" class="btn-primary" type="button">Nova partida</button>
-          <button id="flagsResultHomeBtn" class="btn-ghost" type="button">Voltar ao início</button>
+          <button id="flagsNewGameBtn" class="launch" type="button">Nova partida</button>
+          <button id="flagsResultHomeBtn" class="pill" type="button">Voltar ao início</button>
         </div>
       </section>
-    </div>
   </div>
 
   <div id="mathConfig" class="mode-overlay cosmos hidden" role="dialog" aria-modal="true" aria-labelledby="mathConfigTitle">
@@ -342,7 +293,7 @@
         <button id="mathFamilyBtn" class="pill" aria-label="Família e perfis" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#family"></use></svg><span class="wide">Família</span></button>
       </header>
       <button id="guidedBtn" class="mini-launch" type="button">
-        <svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#rocket"></use></svg>
+        <img class="mini-lumi" src="assets/space/lumi.svg" alt="">
         <span><strong>Missão do dia</strong><small id="guidedText">5 desafios com a Lumi</small></span>
         <span aria-hidden="true">➜</span>
       </button>
@@ -362,86 +313,67 @@
     </div>
   </div>
 
-  <div id="mathGame" class="math-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mathGameTitle">
-    <div class="math-shell">
-      <header class="math-header">
-        <div class="math-header-buttons">
-          <button id="mathHomeBtn" class="btn-ghost math-home-btn" type="button">← Início</button>
-          <button id="mathLevelsBtn" class="btn-ghost math-levels-btn" type="button">🔄 Níveis</button>
-        </div>
-        <div class="math-title-block">
-          <span class="math-kicker">TREINO</span>
-          <h2 id="mathGameTitle">Matemática</h2>
-        </div>
-        <div class="math-round-summary" aria-live="polite">
-          <strong id="mathQuestionCount">Pergunta 1</strong>
-          <span>Pontos: <b id="mathScoreDisplay">0</b></span>
-        </div>
-      </header>
-
-      <main id="mathPlayingView" class="math-playing-view">
-        <section class="math-statusbar" aria-label="Progresso do treino de matemática">
-          <div class="math-status-chip">
-            <span>Nível</span>
-            <strong id="mathLevelDisplay">Soma 1/5</strong>
+  <div id="mathGame" class="cosmos game-shell hidden" role="dialog" aria-modal="true" aria-labelledby="mathGameTitle">
+    <header class="game-nav">
+      <button id="mathHomeBtn" class="pill home" type="button" aria-label="Início"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#home"></use></svg><span>Início</span></button>
+      <h2 id="mathGameTitle" class="game-title"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#math"></use></svg>Matemática</h2>
+      <button id="mathLevelsBtn" class="pill" type="button"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#grid"></use></svg>Níveis</button>
+    </header>
+    <main id="mathPlayingView">
+      <div class="game-hud">
+        <span id="mathQuestionCount">Pergunta 1</span>
+        <div class="route" aria-hidden="true"><div id="mathProgressFill" class="route-fill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#rocket"></use></svg></div></div>
+        <span class="score" aria-label="Pontos"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#star"></use></svg><b id="mathScoreDisplay">0</b></span>
+      </div>
+      <section class="scene" aria-labelledby="mathLevelTitle">
+        <div class="scene-top">
+          <img class="pilot" src="assets/space/lumi.svg" alt="">
+          <div>
+            <span id="mathLevelDisplay" class="scene-label"></span>
+            <h3 id="mathLevelTitle"></h3>
           </div>
-          <div class="math-status-chip math-status-progress">
-            <div class="math-progress-label">
-              <span>Pontos neste nível</span>
-              <strong id="mathProgressText">0 pontos</strong>
-            </div>
-            <div class="math-progress-bar" aria-hidden="true">
-              <div id="mathProgressFill" class="math-progress-fill"></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="math-board panel" aria-live="polite">
-          <div id="mathMascot" class="math-mascot" aria-label="Mascote do treino">🐶</div>
-          <div class="math-level-copy">
-            <span class="math-kicker">TREINO DO NÍVEL</span>
-            <h3 id="mathLevelTitle">Somando até 5</h3>
-            <p id="mathLevelDescription">Somas pequenas, que cabem numa mão.</p>
-          </div>
-          <p id="mathQuestionType" class="math-question-type">Escolha a resposta correta</p>
-          <div id="mathExpression" class="math-expression" aria-label="Conta atual">2 + 2 = ?</div>
-          <div class="math-help">
+          <svg class="sprite orbit-planet" aria-hidden="true"><use href="assets/space/sprites.svg#planet"></use></svg>
+        </div>
+        <div id="mathExpression" class="math-expression" aria-live="polite"></div>
+        <div class="scene-tools">
             <button type="button" id="mathListenBtn" class="pill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#sound"></use></svg>Ouvir</button>
             <button type="button" id="mathHintBtn" class="pill" aria-expanded="false" aria-controls="mathHint"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#bulb"></use></svg><span id="mathHintLabel">Ver dica</span></button>
           </div>
-          <div id="mathHint" class="math-hint" hidden></div>
-          <div id="mathAnswerZone" class="math-answer-zone"></div>
-          <p id="mathFeedback" class="math-feedback" role="status" aria-live="assertive"></p>
-          <button type="button" id="mathNextBtn" class="launch" hidden>Outra conta ➜</button>
-          <p class="math-rule">Acertou, +1 ponto. Errou, −2 pontos. A cada 10 pontos tem festa! 🎉</p>
-        </section>
-      </main>
-    </div>
+      </section>
+      <div id="mathHint" class="math-hint" hidden></div>
+      <p id="mathQuestionType" class="instruction" role="status"></p>
+      <div id="mathAnswerZone"></div>
+      <p id="mathFeedback" class="math-feedback" role="status" aria-live="assertive"></p>
+      <button type="button" id="mathNextBtn" class="launch" hidden>Outra conta ➜</button>
+    </main>
   </div>
 
-  <main id="adventure" class="cosmos hidden" aria-label="Aventura matemática">
-    <header class="space-nav">
+  <main id="adventure" class="cosmos game-shell hidden" aria-label="Aventura matemática">
+    <header class="game-nav">
       <button type="button" id="leaveAdventure" class="pill">← Sair</button>
-      <span class="round-stars" id="roundStars"></span>
+      <h2 class="game-title"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#rocket"></use></svg><span id="skillName"></span></h2>
       <span id="roundNumber"></span>
     </header>
-    <section class="play-card" id="challengeView">
-      <div class="space-tools">
-        <span id="skillName" class="eyebrow"></span>
+    <div class="round-stars" id="roundStars"></div>
+    <section id="challengeView">
+      <div class="scene">
+        <div class="scene-top">
+          <img class="pilot" src="assets/space/lumi.svg" alt="">
+          <h2 id="adventureTitle" tabindex="-1"></h2>
+          <svg class="sprite orbit-planet" aria-hidden="true"><use href="assets/space/sprites.svg#planet"></use></svg>
+        </div>
+        <div id="adventureBoard"></div>
+        <div class="scene-tools">
         <button type="button" id="listenBtn" class="pill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#sound"></use></svg>Ouvir</button>
         <button type="button" id="hintBtn" class="pill"><svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#bulb"></use></svg>Dica</button>
+        </div>
       </div>
-      <h2 id="adventureTitle" tabindex="-1"></h2>
-      <p id="actionText"></p>
-      <div id="adventureBoard"></div>
+      <p id="actionText" class="instruction"></p>
       <div id="adventureAnswers"></div>
-      <div class="guide">
-        <img src="assets/space/lumi.svg" alt="Lumi">
-        <p id="adventureMessage" role="status" aria-live="polite"></p>
-      </div>
+      <p id="adventureMessage" role="status" aria-live="polite"></p>
       <button id="continueBtn" type="button" class="launch" hidden>Próximo ➜</button>
     </section>
-    <section class="play-card" id="rewardView" hidden>
+    <section class="scene" id="rewardView" hidden>
       <div id="rewardArt"></div>
       <h2 id="rewardTitle" tabindex="-1">Missão cumprida!</h2>
       <p id="rewardText"></p>
@@ -458,7 +390,7 @@
     </header>
     <div id="dialogContents"></div>
   </dialog>
-  <script type="module" src="script.js?v=2.4.1"></script>
+  <script type="module" src="script.js?v=2.5.0"></script>
 </body>
 
 </html>

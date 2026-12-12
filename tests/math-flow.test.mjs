@@ -10,7 +10,7 @@ class Control {
   children = [];
   className = '';
   dataset = {};
-  style = { setProperty() {} };
+  style = { setProperty() {}, removeProperty() {} };
   classList = {
     contains: name => this.className.split(' ').includes(name),
     add: name => { this.className += ' ' + name; },
@@ -19,7 +19,7 @@ class Control {
   };
   listeners = {};
   addEventListener(key, callback) { (this.listeners[key] ??= []).push(callback); }
-  click() { if (!this.disabled) this.listeners.click?.forEach(listener => listener()); }
+  click() { if (!this.disabled) this.listeners.click?.forEach(listener => listener({ target: this })); }
   focus() {}
   setAttribute(key, value) { this[key] = value; }
   get lastChild() { return this.children.at(-1); }
@@ -54,7 +54,7 @@ const data = new Map();
 const storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
 for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(globalThis, name, { value: storage, configurable: true });
 const timers = [];
-globalThis.window = { scrollTo() {}, setTimeout: cb => timers.push(cb) };
+globalThis.window = { addEventListener() {}, scrollTo() {}, setTimeout: cb => timers.push(cb) };
 globalThis.document = {
   getElementById: id => new Control('div', id),
   createElement: tag => new Control(tag),
@@ -64,8 +64,14 @@ globalThis.document = {
 const { state, el } = await import('../modules/state.js');
 const { restoreProgress, localDay } = await import('../modules/adventureLogic.js');
 const { initAdventure } = await import('../modules/adventure.js');
+const { initModeListeners } = await import('../modules/mode.js');
+const { initGameListeners } = await import('../modules/game.js');
+const { initRenderListeners } = await import('../modules/render.js');
 const { initMathListeners } = await import('../modules/math.js');
 el.challengeView.append(el.adventureAnswers, el.adventureBoard, el.hintBtn);
+initModeListeners();
+initRenderListeners();
+initGameListeners();
 initMathListeners();
 initAdventure();
 
@@ -176,12 +182,23 @@ test('treino livre aguarda a revisão e retoma após pausar durante a animação
   el.mathLevelGrid.children[1].click();
   assert.equal(state.mathOperation, 'multiplication');
   const choices = () => el.mathAnswerZone.querySelectorAll('.math-choice-btn');
+  assert.equal(el.mathLevelTitle.textContent, 'Tabuada do 3');
+  assert.equal(el.mathLevelDisplay.textContent, 'Nível 2 de 10');
+  assert.equal(el.mathExpression.lastChild.textContent, '?');
+  assert.equal(choices().length, 4);
+  assert.ok(choices().every(button => button.classList.contains('tile')));
   choices().find(option => option.textContent !== state.mathQuestion.problem.answer).click();
   assert.equal(state.mathQuestionStatus, 'review');
   assert.equal(el.mathHint.hidden, false);
   assert.equal(el.mathNextBtn.hidden, false);
+  assert.equal(el.mathAnswerZone.hidden, true);
+  assert.ok(el.mathExpression.textContent.endsWith(' = ' + state.mathQuestion.problem.answer));
   el.mathNextBtn.click();
-  choices().find(option => option.textContent === state.mathQuestion.problem.answer).click();
+  assert.equal(el.mathAnswerZone.hidden, false);
+  const right = choices().find(option => option.textContent === state.mathQuestion.problem.answer);
+  right.click();
+  assert.ok(right.classList.contains('right'));
+  assert.ok(el.mathExpression.textContent.endsWith(' = ' + right.textContent));
   assert.equal(state.mathQuestionStatus, 'transitioning');
   el.mathLevelsBtn.click();
   el.cancelMathBtn.click();
@@ -194,4 +211,65 @@ test('treino livre aguarda a revisão e retoma após pausar durante a animação
   el.mathHomeBtn.click();
   assert.equal(state.mathGameStarted, false);
   assert.equal(state.progress.stars, 0);
+});
+
+test('as telas de prática usam o ícone da matéria e voltam ao início', () => {
+  state.dbSyllables = ['ca-sa'];
+  state.dbPhrases = ['O sol brilha'];
+  state.dbColors = [{ name: 'Azul', color: '#007fff' }];
+  state.dbLetters = ['A'];
+  for (const [button, title, icon, reading] of [
+    [el.modeSyllablesBtn, 'Palavras', 'book', true],
+    [el.modePhrasesBtn, 'Frases', 'chat', true],
+    [el.modeColorsBtn, 'Cores', 'palette', false],
+    [el.modeLettersBtn, 'Letras', 'letters', false],
+  ]) {
+    button.click();
+    assert.equal(el.practiceName.textContent, title);
+    assert.equal(el.practiceIcon.href, 'assets/space/sprites.svg#' + icon);
+    assert.equal(el.practice.classList.contains('hidden'), false);
+    assert.equal(el.modeSelection.classList.contains('hidden'), true);
+    assert.equal(el.correctBtn.hidden, !reading);
+    assert.equal(el.speakBtn.style.display === 'none', reading);
+    if (reading) {
+      el.helpBtn.click();
+      assert.ok(el.word.querySelectorAll('.syllable-btn').length >= 2);
+    }
+    el.changeModeBtn.click();
+    assert.ok(el.practice.classList.contains('hidden'));
+    assert.ok(!el.modeSelection.classList.contains('hidden'));
+  }
+});
+
+test('Números abre ajustes, lê o número e cancela o avanço ao sair', () => {
+  const spoken = [];
+  const speech = { getVoices: () => [], cancel() {}, speak: u => spoken.push(u.text) };
+  globalThis.speechSynthesis = window.speechSynthesis = speech;
+  globalThis.SpeechSynthesisUtterance = window.SpeechSynthesisUtterance = class {
+    constructor(text) { this.text = text; }
+  };
+  el.modeNumbersBtn.click();
+  el.minNumber.value = '3';
+  el.maxNumber.value = '3';
+  el.confirmNumbersBtn.click();
+  el.settingsBtn.click();
+  assert.ok(el.practiceSettings.open);
+  el.practiceSettings.open = false;
+  assert.equal(el.practiceName.textContent, 'Números');
+  assert.equal(el.languageSelector.style.display, 'inline-block');
+  el.speakBtn.click();
+  assert.deepEqual(spoken, ['três']);
+  state.effects = false;
+  state.high = 9;
+  const start = state.totalWords;
+  el.nextBtn.click();
+  el.nextBtn.click();
+  assert.equal(state.totalWords, start + 1);
+  assert.notEqual(state.practiceTimer, null);
+  el.changeModeBtn.click();
+  assert.equal(state.practiceTimer, null);
+  el.modePhrasesBtn.click();
+  assert.equal(el.nextBtn.disabled, false);
+  assert.equal(el.languageSelector.style.display, 'none');
+  el.changeModeBtn.click();
 });

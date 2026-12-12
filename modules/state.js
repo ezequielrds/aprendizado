@@ -15,6 +15,7 @@ export const state = {
 
   // Modo de jogo
   gameMode: 'syllables', // 'syllables' | 'phrases' | 'letters' | 'numbers' | 'colors' | 'writing' | 'flags' | 'math'
+  practiceTimer: null,
   numbersRange: { min: 0, max: 10 },
 
   // Estado do treino de Matemática (operação + nível escolhidos)
@@ -94,9 +95,6 @@ export const state = {
 
 // ── Constantes ─────────────────────────────────────────────────────────────
 
-// Mascotes que evoluem com o nível
-export const mascots = ['🐶', '🐱', '🐷', '🐘', '🐬', '🐙', '🦉', '🐉', '🦄', '👑'];
-
 // Traduções dos números 0–20 para cada idioma suportado
 export const numberTranslations = {
   'pt-BR': [
@@ -149,6 +147,12 @@ export const NUMBER_PATTERN   = /^-?\d+$/;
 
 // ── Referências DOM ────────────────────────────────────────────────────────
 export const el = {
+  practice:          document.getElementById('practice'),
+  practiceName:      document.getElementById('practiceName'),
+  practiceIcon:      document.getElementById('practiceIcon'),
+  practicePrompt:    document.getElementById('practicePrompt'),
+  settingsBtn:       document.getElementById('settingsBtn'),
+  practiceSettings:  document.getElementById('practiceSettings'),
   word:             document.getElementById('word'),
   helpBtn:          document.getElementById('helpBtn'),
   speakBtn:         document.getElementById('speakBtn'),
@@ -202,6 +206,7 @@ export const el = {
   flagsHomeBtn:    document.getElementById('flagsHomeBtn'),
   flagsPlayingView:document.getElementById('flagsPlayingView'),
   flagsResultView: document.getElementById('flagsResultView'),
+  flagsProgressFill: document.getElementById('flagsProgressFill'),
   flagsProgress:   document.getElementById('flagsProgress'),
   flagsTotal:      document.getElementById('flagsTotal'),
   flagsRoundPoints:document.getElementById('flagsRoundPoints'),
@@ -285,11 +290,8 @@ export const el = {
   mathLevelsBtn:     document.getElementById('mathLevelsBtn'),
   mathPlayingView:   document.getElementById('mathPlayingView'),
   mathLevelDisplay:  document.getElementById('mathLevelDisplay'),
-  mathMascot:        document.getElementById('mathMascot'),
   mathLevelTitle:    document.getElementById('mathLevelTitle'),
-  mathLevelDescription: document.getElementById('mathLevelDescription'),
   mathProgressFill:  document.getElementById('mathProgressFill'),
-  mathProgressText:  document.getElementById('mathProgressText'),
   mathQuestionCount: document.getElementById('mathQuestionCount'),
   mathScoreDisplay:  document.getElementById('mathScoreDisplay'),
   mathQuestionType:  document.getElementById('mathQuestionType'),

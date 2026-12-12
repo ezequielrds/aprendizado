@@ -37,7 +37,7 @@ leitura/
 ├── index.html              # Única página HTML (SPA)
 ├── script.js               # Ponto de entrada — importa todos os módulos
 ├── styles.css              # Estilos globais (variáveis CSS, dark mode, animações)
-├── space.css              # Menu, aventuras, família e integração visual do treino
+├── space.css              # Tema espacial compartilhado por todos os jogos
 ├── sw.js                   # Service Worker para cache offline
 ├── manifest.webmanifest    # Manifesto da PWA
 │
@@ -95,7 +95,7 @@ scoring.js    ← state, ui, audio
 render.js     ← state, deck, speech, ui
 game.js       ← state, deck, render, ui, scoring, audio, speech
 writing.js    ← state, ui, audio, scoring, game
-mode.js       ← state, deck, ui, game, render
+mode.js       ← state, deck, ui, game, render, speech
 flagsLogic.js ← random
 flagsMapLogic.js ← (nenhum import — regras puras de mapa)
 flags.js      ← state, ui, flagsLogic, flagsMapLogic, data/world-map.js
@@ -232,18 +232,18 @@ renderWritingUI()                    [render.js]
   → gera HTML com slots e letras
   → window.handleLetterClick = ...   [writing.js — exposto globalmente]
   → window.handleSlotClick = ...     [writing.js — exposto globalmente]
-  → window.speakWord = ...           [speech.js — exposto globalmente]
+  → botão Ouvir chama speakWord em um listener [speech.js]
 
 handleLetterClick(poolIndex)         [writing.js]
   → preenche próximo slot vazio
   → se todos os slots cheios → checkWritingAnswer()
 
 checkWritingAnswer()                 [writing.js]
-  → acerto → pontua + setTimeout(loadNewWord, 1200)
+  → acerto → pontua + advanceAfterFeedback(1200)
   → erro   → pisca vermelho + limpa slots após 600ms
 ```
 
-> ⚠️ `handleLetterClick`, `handleSlotClick` e `speakWord` são expostos em `window` porque o HTML gerado dinamicamente em `renderWritingUI` usa `onclick="handleLetterClick(i)"` inline. Isso é intencional e necessário.
+> ⚠️ `handleLetterClick` e `handleSlotClick` são expostos em `window` porque o HTML gerado dinamicamente em `renderWritingUI` usa `onclick="handleLetterClick(i)"` inline. Isso é intencional e necessário.
 
 ### 8.1. Mapa regional das Bandeiras
 
@@ -253,7 +253,7 @@ O SVG é criado pela UI com paths do único atlas `data/world-map.js`, sem `<scr
 
 ### 8.2. Matemática — fluxo especial
 
-A tela `mathConfig` oferece aventuras e treino livre. Os dois são independentes do deck global e de `totalWords`. No treino livre, toque em uma operação e em um nível para iniciar `startMathGame`. A operação e o nível ficam fixos. Acertos valem +1 e erros −2 com piso em zero. O formato depende da paridade do placar. A cada 10 pontos o mascote evolui. Um erro passa a `review`, com solução e modelo de apoio de `describeMathProblem`. O botão Outra conta sai da revisão. Níveis pausa o treino, cancelando o temporizador de acerto. Se o jogador retomar nesse estado, carregue a próxima conta.
+A tela `mathConfig` oferece aventuras e treino livre. Os dois são independentes do deck global e de `totalWords`. No treino livre, toque em uma operação e em um nível para iniciar `startMathGame`. A operação e o nível ficam fixos. Acertos valem +1 e erros −2 com piso em zero. O formato depende da paridade do placar. A cada 10 pontos o planeta muda de cor. Um erro passa a `review`, com solução e modelo de apoio de `describeMathProblem`. O botão Outra conta sai da revisão. Níveis pausa o treino, cancelando o temporizador de acerto. Se o jogador retomar nesse estado, carregue a próxima conta.
 
 - **Soma** (5 níveis): até 5, até 10, dezena + unidade, sem vai-um, com vai-um.
 - **Subtração** (5 níveis): até 5, até 10, dezenas exatas, sem empréstimo, com empréstimo.
@@ -353,7 +353,7 @@ Os modos `syllables` e `phrases` **sempre usam `pt-BR`** independente do idioma 
 - **Recorde (`high`)**: maior streak da sessão. Salvo em `sessionStorage`.
 - **Total (`totalWords`)**: soma de todos os acertos históricos. Salvo em `localStorage`.
 - **Nível**: `Math.floor(totalWords / 4) + 1`. Sobe a cada 4 acertos.
-- **Mascote**: 10 emojis que rotacionam com o nível (`mascots[]` em `state.js`).
+- **Mascote**: a Lumi acompanha a atividade. O planeta parte da cor escolhida na coleção e muda de tom a cada nível.
 - **Conquistas**: exibidas em popup em 5, 20 e 50 acertos totais, e a cada level-up.
 
 ---
@@ -373,11 +373,15 @@ Todos os módulos em `modules/*.js` e o atlas `data/world-map.js` precisam estar
 
 ### Atualização de versão via botão
 
-Quando um SW novo termina de instalar e fica `waiting` com um controller ativo (ou seja, não é a primeira instalação), o `script.js` exibe o botão **⬆ Atualizar** (`#updateAppBtn`, escondido com `hidden`) no cabeçalho e `#homeUpdateBtn` no menu. A primeira instalação não força recarga. O toque chama `SKIP_WAITING` no worker pendente e o `controllerchange` recarrega o app uma única vez (guardas `controllerChangeHandled` + `sessionStorage`). Nunca reintroduzir `skipWaiting` automático na detecção (`updatefound`/`statechange`): a troca de versão no meio de uma partida assustaria a criança.
+Quando um SW novo termina de instalar e fica `waiting` com um controller ativo (ou seja, não é a primeira instalação), o `script.js` exibe o botão **⬆ Atualizar** (`#updateAppBtn`, escondido com `hidden`) nos ajustes e `#homeUpdateBtn` no menu. A primeira instalação não força recarga. O toque chama `SKIP_WAITING` no worker pendente e o `controllerchange` recarrega o app uma única vez (guardas `controllerChangeHandled` + `sessionStorage`). Nunca reintroduzir `skipWaiting` automático na detecção (`updatefound`/`statechange`): a troca de versão no meio de uma partida assustaria a criança.
+
+### Telas das atividades
+
+As atividades compartilham `.game-shell`, `.game-nav` e `.scene` em `space.css`. A cena combina a Lumi, o planeta e o horizonte local. O treino e o jogo das bandeiras usam a mesma barra de progresso com foguete da leitura. O menu de ajustes da leitura abre em #practiceSettings. A tela #practice começa oculta e setMode a exibe. Ao sair, cancele state.practiceTimer para impedir que o avanço automático da rodada anterior altere a próxima atividade.
 
 ### Menus sem caixa
 
-`#modeSelection` e `#mathConfig` não usam o visual de cartão centralizado (`.mode-card` com fundo/borda): o CSS os transforma em seções estáticas de página (`position: static`, sem fundo) e o `body:has(...)` esconde o `.app` enquanto estão abertos, para o jogo não aparecer atrás. Não reintroduzir overlay-caixa nesses dois; os demais configs (Números, Escrita, Bandeiras) continuam como overlays compactos.
+`#modeSelection` e `#mathConfig` não usam o visual de cartão centralizado (`.mode-card` com fundo/borda): o CSS os transforma em seções estáticas de página (`position: static`, sem fundo). Não reintroduzir overlay-caixa nesses dois; os demais configs (Números, Escrita, Bandeiras) continuam como overlays compactos.
 
 ---
 

@@ -1,10 +1,11 @@
-const CACHE_NAME = 'aprendizagem-cache-v36';
+const CACHE_NAME = 'aprendizagem-cache-v37';
 const APP_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './space.css',
   './assets/space/lumi.svg',
+  './assets/space/horizon.svg',
   './assets/space/sprites.svg',
   './assets/space/nunito.woff',
   './assets/space/OFL.txt',

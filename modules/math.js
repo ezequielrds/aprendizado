@@ -1,4 +1,4 @@
-import { state, el, mascots } from './state.js';
+import { state, el } from './state.js';
 import { speakWord, stopSpeech } from './speech.js';
 import { playEncouragement, playSuccessSound } from './audio.js';
 import {
@@ -64,19 +64,18 @@ function updateMathStatus() {
   const level = getMathLevel(operation.id, state.mathLevel);
   const cycle = state.mathScore % MATH_CELEBRATION_EVERY;
 
-  el.mathLevelDisplay.textContent = `${operation.title} ${level.index + 1}/${operation.levels.length}`;
-  el.mathMascot.textContent = mascots[Math.floor(state.mathScore / MATH_CELEBRATION_EVERY) % mascots.length];
+  el.mathLevelDisplay.textContent = 'Nível ' + (level.index + 1) + ' de ' + operation.levels.length;
+  const milestones = Math.floor(state.mathScore / MATH_CELEBRATION_EVERY);
+  el.mathGame.style.setProperty('--orbit-shift', (milestones % 10) * 36 + 'deg');
   el.mathLevelTitle.textContent = level.title;
-  el.mathLevelDescription.textContent = level.description;
   el.mathProgressFill.style.width = `${(state.mathScore === 0 ? 0 : cycle === 0 ? 100 : cycle * (100 / MATH_CELEBRATION_EVERY))}%`;
-  el.mathProgressText.textContent = `${state.mathScore} ponto${state.mathScore === 1 ? '' : 's'}`;
   el.mathQuestionCount.textContent = `Pergunta ${state.mathAnswered + (state.mathQuestionStatus === 'answering' ? 1 : 0)}`;
   el.mathScoreDisplay.textContent = state.mathScore;
 
   const typeText = state.mathQuestion?.type === 'choice'
     ? 'Escolha a resposta correta'
     : 'Digite o resultado';
-  el.mathQuestionType.textContent = typeText;
+  el.mathQuestionType.textContent = state.mathQuestionStatus === 'transitioning' ? 'Muito bem! +1 ponto' : typeText;
 }
 
 function disableMathAnswers() {
@@ -86,6 +85,7 @@ function disableMathAnswers() {
 }
 
 function renderMathAnswers(question) {
+  el.mathAnswerZone.hidden = false;
   el.mathAnswerZone.replaceChildren();
 
   if (question.type === 'choice') {
@@ -93,10 +93,11 @@ function renderMathAnswers(question) {
     const grid = document.createElement('div');
     grid.className = 'math-choice-grid';
 
-    for (const option of choices) {
+    const colors = ['mango', 'mint', 'grape', 'melon'];
+    for (const [index, option] of choices.entries()) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'math-choice-btn';
+      button.className = 'math-choice-btn tile ' + colors[index];
       button.textContent = option;
       button.setAttribute('aria-label', `Responder ${option}`);
       button.addEventListener('click', () => submitMathAnswer(option));
@@ -122,7 +123,7 @@ function renderMathAnswers(question) {
 
   const button = document.createElement('button');
   button.type = 'submit';
-  button.className = 'btn-primary math-submit-btn';
+  button.className = 'launch math-submit-btn';
   button.textContent = 'Conferir ✓';
 
   form.addEventListener('submit', event => {
@@ -131,18 +132,22 @@ function renderMathAnswers(question) {
   });
   form.append(input, button);
   el.mathAnswerZone.append(form);
-  input.focus();
+  input.focus({ preventScroll: true });
 }
 
 function renderMathQuestion() {
   const question = state.mathQuestion;
   if (!question) return;
 
+  window.scrollTo(0, 0);
   stopSpeech();
   showMathHint(false);
   el.mathNextBtn.hidden = true;
   updateMathStatus();
-  el.mathExpression.textContent = `${question.problem.left} ${question.problem.operator} ${question.problem.right} = ?`;
+  const unknown = document.createElement('span');
+  unknown.textContent = '?';
+  const { left, operator, right } = question.problem;
+  el.mathExpression.replaceChildren([left, operator, right, '= '].join(' '), unknown);
   el.mathExpression.classList.remove('correct', 'wrong');
   renderMathAnswers(question);
   setMathFeedback('');
@@ -187,14 +192,18 @@ function submitMathAnswer(value) {
   if (isCorrect) {
     state.mathScore = scoreMathAnswer(state.mathScore, true);
     state.mathAnswered++;
+    el.mathExpression.textContent = describeMathProblem(state.mathQuestion.problem).equation;
     el.mathExpression.classList.add('correct');
+    for (const button of el.mathAnswerZone.querySelectorAll('.math-choice-btn')) {
+      if (Number(button.textContent) === Number(value)) button.classList.add('right');
+    }
     updateMathStatus();
 
     if (state.mathScore % MATH_CELEBRATION_EVERY === 0) {
       setMathFeedback(`Demais! ${state.mathScore} pontos treinando ${getMathLevel(state.mathOperation, state.mathLevel).title.toLowerCase()}! 🎉`, 'level-up');
       playEncouragement();
     } else {
-      setMathFeedback('Muito bem! +1 ponto ⭐', 'correct');
+      setMathFeedback('');
       playSuccessSound();
     }
 
@@ -208,7 +217,8 @@ function submitMathAnswer(value) {
   el.mathExpression.classList.add('wrong');
   updateMathStatus();
   state.mathQuestionStatus = 'review';
-  el.mathQuestionType.textContent = 'Confira o resultado';
+  el.mathQuestionType.textContent = '';
+  el.mathAnswerZone.hidden = true;
   showMathHint(true);
   const { equation } = describeMathProblem(state.mathQuestion.problem);
   el.mathExpression.textContent = equation;
@@ -259,6 +269,7 @@ function renderMathConfig() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'math-level-btn';
+    button.dataset.level = index + 1;
     button.setAttribute('aria-label', `Começar treino: ${entry.title}. ${entry.description}`);
     button.innerHTML = `<strong></strong><small></small><span class="math-level-go" aria-hidden="true">Começar ➜</span>`;
     button.querySelector('strong').textContent = entry.title;
@@ -287,6 +298,7 @@ export function openMathConfig() {
 }
 
 function closeMathConfig() {
+  window.scrollTo(0, 0);
   el.mathConfig.classList.add('hidden');
   if (state.mathGameStarted && state.mathQuestion) {
     el.mathGame.classList.remove('hidden');
@@ -323,7 +335,6 @@ export function startMathGame(operationId, levelIndex) {
   el.modeSelection.classList.add('hidden');
   el.mathConfig.classList.add('hidden');
   el.mathGame.classList.remove('hidden');
-  el.mathGame.scrollTop = 0;
   loadNextMathQuestion();
 }
 

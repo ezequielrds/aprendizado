@@ -67,7 +67,7 @@ function updateHome() {
   refreshDay();
   const { stars, today } = state.progress;
   const finished = today === MISSION_SIZE;
-  el.featuredPlanet.style.setProperty('--hue', planetHue(state.progress.selected));
+  document.body?.style?.setProperty('--planet-hue', planetHue(state.progress.selected));
   el.starTotal.textContent = stars;
   el.collectionBtn.setAttribute('aria-label', `Meus planetas, ${stars} estrelas`);
   el.profileName.textContent = PROFILES[state.profile];
@@ -410,7 +410,7 @@ function nextRound() {
   el.skillName.textContent = SKILLS.find(s => s.id === q.id).title;
   el.adventureTitle.textContent = q.prompt;
   el.actionText.textContent = q.action;
-  message('Sem pressa! Se quiser, peça uma dica.');
+  message('');
   updateStars();
   if (q.id === 'count' || q.id === 'build') drawFrame(q);
   else if (q.id === 'jump') drawJump(q);
@@ -494,8 +494,9 @@ export function initAdventure() {
   el.collectionBtn.addEventListener('click', openCollection);
   el.modeMathBtn.addEventListener('click', () => {
     if (el.skillList.childElementCount) return;
-    for (const { id, title, icon: symbol } of SKILLS) {
-      const skill = button('skill', title, () => start(id));
+    const colors = ['mango', 'mint', 'grape', 'melon', 'sky', 'lime'];
+    for (const [index, { id, title, icon: symbol }] of SKILLS.entries()) {
+      const skill = button('skill tile ' + colors[index], title, () => start(id));
       skill.prepend(icon(symbol));
       el.skillList.append(skill);
     }

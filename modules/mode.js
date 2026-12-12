@@ -1,4 +1,5 @@
 import { state, el, getLettersForLanguage }              from './state.js';
+import { stopSpeech }              from './speech.js';
 import { buildDeck }               from './deck.js';
 import { renderStreak, updateProgress, setMessage } from './ui.js';
 import { loadNewWord }             from './game.js';
@@ -15,6 +16,15 @@ export function updateLanguageSelectorVisibility() {
   el.languageSelector.style.display = showFor.includes(state.gameMode) ? 'inline-block' : 'none';
 }
 
+const practiceModes = {
+  letters:   ['Letras', 'letters', 'Toque na letra para ouvir'],
+  numbers:   ['Números', 'numbers', 'Que número é este?'],
+  colors:    ['Cores', 'palette', 'Que cor é esta?'],
+  syllables: ['Palavras', 'book', 'Leia a palavra'],
+  phrases:   ['Frases', 'chat', 'Leia a frase'],
+  writing:   ['Escrita', 'pencil', 'Monte a palavra'],
+};
+
 // ── Troca de modo de jogo ─────────────────────────────────────────────────
 
 /**
@@ -24,6 +34,14 @@ export function updateLanguageSelectorVisibility() {
  */
 export function setMode(mode) {
   state.gameMode = mode;
+  const [title, icon, prompt] = practiceModes[mode];
+  el.practice.dataset.mode = mode;
+  el.practiceName.textContent = title;
+  el.practiceIcon.setAttribute('href', 'assets/space/sprites.svg#' + icon);
+  el.practicePrompt.textContent = prompt;
+  el.nextBtn.textContent = mode === 'numbers' ? 'Próximo ➜' : 'Próxima ➜';
+  el.toggleCaseBtn.hidden = mode === 'numbers' || mode === 'writing';
+  el.configSection.open = false;
 
   // Modos que não usam lista customizável escondem o painel de config
   if (mode === 'colors' || mode === 'numbers' || mode === 'writing') {
@@ -39,7 +57,6 @@ export function setMode(mode) {
     el.configSummary.textContent = 'Carregar/editar lista de palavras (sílabas separadas por "-")';
     el.configHelp.innerHTML =
       'Separe por vírgula, ponto-e-vírgula ou quebra de linha. Ex.: <code>ca-sa</code>, <code>ho-ra</code>, <code>so-fá</code>';
-    el.nextBtn.textContent = 'Próxima palavra ➜';
 
   } else if (mode === 'letters') {
     state.words            = getLettersForLanguage(state.selectedLanguage);
@@ -47,22 +64,18 @@ export function setMode(mode) {
     el.configSummary.textContent = 'Carregar/editar lista de letras';
     el.configHelp.innerHTML =
       'Separe por vírgula, ponto-e-vírgula ou quebra de linha. Ex.: <code>A</code>, <code>B</code>, <code>C</code>';
-    el.nextBtn.textContent = 'Próxima letra ➜';
 
   } else if (mode === 'numbers') {
     state.words = [];
     for (let i = state.numbersRange.min; i <= state.numbersRange.max; i++) {
       state.words.push(String(i));
     }
-    el.nextBtn.textContent = 'Próximo número ➜';
 
   } else if (mode === 'colors') {
     state.words            = state.dbColors.map(c => JSON.stringify(c));
-    el.nextBtn.textContent = 'Próxima cor ➜';
 
   } else if (mode === 'writing') {
     state.words            = state.dbWriting.map(w => JSON.stringify(w));
-    el.nextBtn.textContent = 'Próxima palavra ➜';
 
   } else {
     // phrases
@@ -71,7 +84,6 @@ export function setMode(mode) {
     el.configSummary.textContent = 'Carregar/editar lista de frases';
     el.configHelp.innerHTML =
       'Separe por quebra de linha. Ex.: <code>O gato mia</code>, <code>A lua brilha</code>';
-    el.nextBtn.textContent = 'Próxima frase ➜';
   }
 
   state.streak       = 0;
@@ -82,6 +94,7 @@ export function setMode(mode) {
   updateProgress();
   updateLanguageSelectorVisibility();
   el.modeSelection.classList.add('hidden');
+  el.practice.classList.remove('hidden');
   window.scrollTo(0, 0);
 }
 
@@ -93,6 +106,7 @@ export function setMode(mode) {
  * botão "Trocar" e seletor de idioma.
  */
 export function initModeListeners() {
+  el.settingsBtn.addEventListener('click', () => el.practiceSettings.showModal());
 
   // ── Botões de seleção de modo ─────────────────────────────────────────────
   el.modeSyllablesBtn.addEventListener('click', () => setMode('syllables'));
@@ -160,6 +174,10 @@ export function initModeListeners() {
 
   // ── Botão "Trocar" ────────────────────────────────────────────────────────
   el.changeModeBtn.addEventListener('click', () => {
+    clearTimeout(state.practiceTimer);
+    state.practiceTimer = null;
+    stopSpeech();
+    el.practice.classList.add('hidden');
     el.modeSelection.classList.remove('hidden');
     window.scrollTo(0, 0);
   });

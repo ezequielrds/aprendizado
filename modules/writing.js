@@ -4,7 +4,7 @@ import { setMessage, renderStreak,
          updateProgress }                               from './ui.js';
 import { playSuccessSound }                              from './audio.js';
 import { updateHighScore, checkAchievements }            from './scoring.js';
-import { loadNewWord }                                   from './game.js';
+import { advanceAfterFeedback }                                   from './game.js';
 
 // ── Interação com os slots de resposta ────────────────────────────────────
 
@@ -15,6 +15,7 @@ import { loadNewWord }                                   from './game.js';
  * @param {number} poolIndex  Índice da letra no pool
  */
 export function handleLetterClick(poolIndex) {
+  if (state.practiceTimer !== null) return;
   if (state.writingUsedIndices.has(poolIndex)) return;
 
   const slotIndex = state.writingSlots.indexOf(null);
@@ -42,6 +43,7 @@ export function handleLetterClick(poolIndex) {
  * @param {number} slotIndex  Índice do slot a limpar
  */
 export function handleSlotClick(slotIndex) {
+  if (state.practiceTimer !== null) return;
   const slotData = state.writingSlots[slotIndex];
   if (!slotData) return;
 
@@ -89,7 +91,7 @@ function checkWritingAnswer() {
 
     updateHighScore();
     checkAchievements();
-    setTimeout(loadNewWord, 1200);
+    advanceAfterFeedback(1200);
   } else {
     // Resposta errada: resetar sequência e limpar slots
     state.streak = 0;
@@ -97,7 +99,8 @@ function checkWritingAnswer() {
     slots.forEach(s => s.classList.add('wrong'));
     setMessage('Tente novamente! 💪', 'warn');
 
-    setTimeout(() => {
+    state.practiceTimer = setTimeout(() => {
+      state.practiceTimer = null;
       state.writingSlots.fill(null);
       state.writingUsedIndices.clear();
       slots.forEach(s => {

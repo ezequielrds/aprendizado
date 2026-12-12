@@ -1,4 +1,4 @@
-import { state, el, mascots }                                from './state.js';
+import { state, el }                                from './state.js';
 import { celebrate, setMessage, renderStreak,
          updateProgress, animateMascot }                    from './ui.js';
 import { playSuccessSound, playEncouragement }              from './audio.js';
@@ -7,13 +7,12 @@ import { playSuccessSound, playEncouragement }              from './audio.js';
 
 /**
  * Recalcula o nível do jogador com base no total de acertos (a cada 4 palavras)
- * e atualiza o mascote e o display de nível na tela.
+ * e atualiza o planeta e o nível na tela.
  */
 export function calculateLevel() {
   state.level = Math.floor(state.totalWords / 4) + 1;
-  const mascotIndex = (state.level - 1) % mascots.length;
   el.levelDisplay.textContent = state.level;
-  el.mascot.textContent       = mascots[mascotIndex];
+  el.practice.style.setProperty('--orbit-shift', ((state.level - 1) % 10) * 36 + 'deg');
 }
 
 // ── Recorde de sequência ───────────────────────────────────────────────────
@@ -83,6 +82,7 @@ export function initScoringListeners() {
     state.sessionWords = 0;
     renderStreak(0);
     updateProgress();
+    el.practiceSettings.close();
     setMessage('Pontuações da sessão zeradas.');
   });
 
@@ -102,6 +102,7 @@ export function initScoringListeners() {
       renderStreak(0);
       calculateLevel();
       updateProgress();
+      el.practiceSettings.close();
       setMessage('Tudo zerado! Começando do zero! 🔥', 'warn');
     }
   });

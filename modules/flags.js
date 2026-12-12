@@ -126,7 +126,6 @@ function renderFlagsControls() {
 
   el.flagsRoundPoints.textContent = state.flagsRoundPoints;
   el.flagsHintsUsed.textContent = `${state.flagsHintsUsed} / ${FLAGS_MAX_HINTS}`;
-  el.flagsHintBtn.innerHTML = `💡 Usar dica <span>(${state.flagsHintsUsed}/${FLAGS_MAX_HINTS})</span>`;
   el.flagsHintBtn.disabled = !showHint || !hintsAvailable;
   el.flagsHintBtn.classList.toggle('hidden', !showHint);
   el.flagsRevealBtn.disabled = !playing;
@@ -399,7 +398,8 @@ function renderFlagsRound() {
   const country = state.flagsCurrentCountry;
   if (!country) return;
 
-  el.flagsProgress.textContent = `Bandeira ${state.flagsIndex + 1} de ${FLAGS_ROUND_COUNT}`;
+  el.flagsProgress.textContent = `${state.flagsIndex + 1} de ${FLAGS_ROUND_COUNT}`;
+  el.flagsProgressFill.style.width = (state.flagsIndex + 1) / FLAGS_ROUND_COUNT * 100 + '%';
   el.flagsTotal.textContent = state.flagsTotal;
   el.flagsImage.src = country.flagAsset;
   preloadUpcomingFlags();
@@ -438,6 +438,7 @@ function resetFlagRound() {
 function loadNextFlag() {
   if (state.flagsGameStarted && state.flagsIndex >= 0 && state.flagsStatus === 'playing') return;
   closeFlagMap();
+  window.scrollTo(0, 0);
   if (state.flagsIndex + 1 >= state.flagsCountries.length) {
     finishFlagsGame();
     return;
@@ -656,6 +657,7 @@ function showModeSelection() {
   el.flagsGame.classList.add('hidden');
   el.flagsConfig.classList.add('hidden');
   el.modeSelection.classList.remove('hidden');
+  window.scrollTo(0, 0);
 }
 
 function openFlagsConfig() {

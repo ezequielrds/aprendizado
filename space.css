@@ -5,10 +5,9 @@
   font-display: swap;
   src: url('./assets/space/nunito.woff') format('woff');
 }
-[hidden] { display: none !important }
-body:has(.cosmos:not(.hidden):not(dialog), .math-overlay:not(.hidden)) {
+body {
   height: auto;
-  min-height: 100%;
+  min-height: 100vh;
   background-color: #111636;
   background-image:
     radial-gradient(circle, #c9ebff66 1px, transparent 1.6px),
@@ -19,34 +18,33 @@ body:has(.cosmos:not(.hidden):not(dialog), .math-overlay:not(.hidden)) {
   background-size: 181px 173px, 89px 117px, cover, cover;
   background-attachment: fixed;
 }
-body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
-.cosmos, .math-shell, .cosmos button, .math-shell button {
+.cosmos, .cosmos button {
   font: 700 17px/1.35 Nunito, ui-rounded, system-ui, sans-serif;
   color: #f9fbff;
 }
-.cosmos :where(h1,h2,h3,strong), .launch, .math-shell h3 {
+.cosmos :where(h1,h2,h3,strong), .launch {
   -webkit-text-stroke: .026em;
   letter-spacing: -.025em;
 }
-.cosmos :where(p,h1,h2,h3), .math-shell h2 { margin: 0 }
-.cosmos button, .math-shell button {
+.cosmos :where(p,h1,h2,h3) { margin: 0 }
+.cosmos button {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 .cosmos button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.055) }
-.cosmos button:active:not(:disabled), .math-shell button:active:not(:disabled) { transform: translateY(2px) scale(.98) }
+.cosmos button:active:not(:disabled) { transform: translateY(2px) scale(.98) }
 .cosmos :disabled { cursor: default }
-.cosmos :focus-visible, .math-shell :focus-visible { outline: 3px solid #ffdd66; outline-offset: 4px }
+.cosmos :focus-visible { outline: 3px solid #ffdd66; outline-offset: 4px }
 .cosmos [tabindex="-1"]:focus { outline: none }
 .sprite { display: inline-block; width: 1.45em; height: 1.45em; flex-shrink: 0; vertical-align: middle; pointer-events: none }
 #modeSelection, #mathConfig { padding: 0 22px 42px }
-#modeSelection .mode-card, #mathConfig .mode-card, #adventure {
+#modeSelection .mode-card, #mathConfig .mode-card {
   width: min(1010px, 100%);
   padding: 0;
   text-align: left;
 }
 .space-nav, .space-tools, .space-brand, .pill, .eyebrow, .choice-row,
-.round-stars, .math-help, .reward-actions, .profile-list {
+.round-stars, .reward-actions, .profile-list {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -54,7 +52,7 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
 .space-nav { justify-content: space-between; min-height: 92px; gap: 8px }
 .space-brand, #mathConfig .space-brand { margin: 0; font-size: clamp(23px, 3vw, 31px); line-height: 1.1; gap: 10px }
 .space-brand .sprite { width: 1.55em; height: 1.55em }
-.cosmos .pill, .math-shell .pill {
+.cosmos .pill {
   justify-content: center;
   display: inline-flex;
   gap: 8px;
@@ -72,7 +70,7 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
 #collectionBtn .sprite { width: 24px; height: 24px }
 #familyBtn .sprite { color: #babdff }
 #homeUpdateBtn { margin: 0 0 16px }
-.mission-banner, .mini-launch {
+.mission-banner, .mini-launch, .scene {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -84,7 +82,7 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
     radial-gradient(circle at 15% 35%, #654ced, transparent 60%),
     linear-gradient(120deg, #3d2ea1, #4134c2 58%, #2c5ed5);
 }
-.mission-banner::before {
+.mission-banner::before, .mini-launch::before, .scene::before {
   position: absolute;
   content: '';
   inset: 0;
@@ -105,7 +103,7 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
 .eyebrow .sprite { width: 27px; height: 27px }
 #missionTitle { margin: 8px 0; font-size: clamp(40px, 5.7vw, 65px); line-height: 1.05; text-shadow: 0 4px #35278966 }
 .mission-copy p { font-size: clamp(16px, 2vw, 20px); color: #f0eeff }
-.cosmos .launch, .math-shell .launch {
+.cosmos .launch {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -124,7 +122,7 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
 .sky-art > svg:first-child { width: 100%; height: 100% }
 .sky-art .sprite, .lumi { position: absolute; filter: drop-shadow(0 7px 0 #26116e26) }
 .lumi { height: 95%; width: 70%; object-fit: contain; top: 3%; left: 17%; animation: hover-lumi 5s ease-in-out infinite }
-.sky-art .sky-planet { filter: hue-rotate(var(--hue, 0deg)) drop-shadow(0 7px 0 #26116e26); top: 8%; right: 3%; width: 22%; height: 34%; transform: rotate(4deg) }
+.sky-art .sky-planet { filter: hue-rotate(var(--planet-hue, 0deg)) drop-shadow(0 7px 0 #26116e26); top: 8%; right: 3%; width: 22%; height: 34%; transform: rotate(4deg) }
 .sky-star { left: 16%; top: 40%; width: 11%; height: 20%; transform: rotate(-15deg) }
 .sky-star.tiny { left: 83%; top: 60%; width: 7%; height: 15%; transform: rotate(17deg) }
 #modeSelection .section-title, .section-title { font-size: clamp(23px, 3vw, 29px); margin: 28px 0 18px }
@@ -175,23 +173,56 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
   background-color: #5444d3;
 }
 #mathConfig .mini-launch:hover { background-color: #6551f7 }
-.mini-launch .sprite { width: 66px; height: 66px }
+.mini-lumi { width: 66px; height: 66px }
 .mini-launch strong, .mini-launch small { display: block }
 .mini-launch strong { font-size: 24px }
 .mini-launch > span:last-child { margin-left: auto; color: #fff27e; font-size: 28px }
 .skill-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px }
 .cosmos .skill {
-  display: flex;
-  background: #2d3970;
-  align-items: center;
-  gap: 15px;
-  padding: 13px 16px;
+  flex-direction: row;
+  gap: 12px;
+  padding: 14px;
   text-align: left;
-  border-radius: 19px;
-  box-shadow: 0 4px #151c42;
+  border-radius: 20px;
   font-size: 19px;
+  justify-content: flex-start;
 }
 .skill .sprite { width: 52px; height: 52px }
+.skill::before, .skill::after, .practice-actions .tile::before, .practice-actions .tile::after { display: none }
+.math-operation-grid, .math-level-grid { display: grid }
+.math-operation-btn {
+  border: 2px solid #8298ee44;
+  background: #2e396d;
+  box-shadow: 0 4px #121738;
+}
+.math-operation-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #20234d;
+  background: var(--accent);
+}
+[data-operation="addition"] { --accent: #72ebd3 }
+[data-operation="subtraction"] { --accent: #ffce6a }
+[data-operation="multiplication"] { --accent: #c7afff }
+[data-operation="division"] { --accent: #ffa8cb }
+.math-operation-btn.selected { border-color: var(--accent); background: #3b4682; box-shadow: 0 4px var(--accent) }
+.math-level-btn {
+  text-align: left;
+  border: 1px solid #8397e74d;
+  box-shadow: 0 4px #141b42;
+}
+.math-level-btn::before {
+  content: attr(data-level);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  background: #b7abff;
+  color: #1d2450;
+}
+.math-level-btn:hover { border-color: #b7abff }
 #mathConfig fieldset { border: none; padding: 0; margin: 0; min-width: 0 }
 #mathConfig legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 #mathConfig .math-operation-grid { gap: 12px; grid-template-columns: repeat(4, minmax(0,1fr)); margin: 0 }
@@ -206,39 +237,25 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
 #mathConfig .math-level-go { color: #86ffdb; margin-top: auto }
 #mathConfig .math-config-note { margin: 20px 0 }
 #mathConfig button:focus-visible { outline: 3px solid #ffe37c }
-.math-help { justify-content: center }
-.math-hint { width: 100%; background: #ffffff0a; border-radius: 18px; padding: 14px; color: #ffe683; font-size: 18px }
+.math-hint { width: 100%; margin-top: 17px; background: #2c3972; border-radius: 18px; padding: 14px; color: #ffe683; font-size: 18px }
 .math-model { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px }
 .math-model span { display: inline-grid; grid-template-columns: repeat(5, 10px); gap: 4px; padding: 6px; border-radius: 8px; background: #131c41 }
 .math-model i { width: 10px; height: 10px; background: #ffd86a; border-radius: 50% }
 .math-model .other i { background: #56efd8 }
 .math-model .removed i { background: transparent; border: 2px solid #ff9494 }
-.math-shell .math-choice-btn { font-size: clamp(27px, 5vw, 40px) }
-.math-shell .math-feedback.wrong { color: #ffcca2 }
-.math-shell .math-submit-btn { font-size: 19px }
-.math-shell .math-board { gap: 14px; grid-template-columns: minmax(0,1fr) }
-.math-shell .math-expression { margin: 0; line-height: 1.1 }
-.math-shell .math-hint + .math-answer-zone { width: min(100%, 580px); margin: 0 auto }
-.math-shell .math-board .launch { margin: 0 auto 7px }
 
 /* Aventura */
-#adventure { max-width: 800px; margin: 0 auto; padding: 0 16px 32px; text-align: center }
 .round-stars { gap: 5px }
 .round-stars .sprite { width: 33px; height: 33px }
 .round-stars .empty { filter: grayscale(1); opacity: .35 }
 #roundNumber { min-width: 78px; color: #d6dcff }
-.play-card, #spaceDialog {
+.setup .mode-card, :is(#spaceDialog, #practiceSettings) {
   border: 2px solid #a2bcff33;
   box-shadow: 0 8px #080d2766;
   border-radius: 32px;
   background: linear-gradient(150deg,#273776,#242456);
   padding: clamp(18px, 3.5vw, 37px);
 }
-.play-card .space-tools { justify-content: center }
-.play-card .eyebrow { margin-right: auto }
-.play-card h2 { margin: 22px auto 7px; font-size: clamp(26px, 4vw, 36px); line-height: 1.22; text-wrap: balance }
-#actionText { color: #ced7fe; font-size: 18px }
-#adventureBoard, #adventureAnswers { margin: 23px auto 0 }
 #adventureBoard:has(.story-model[hidden]) { margin: 0 }
 #challengeView .choice-row, .reward-actions { justify-content: center }
 .cosmos .option {
@@ -259,11 +276,6 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
 .option.retry { opacity: .5; text-decoration: line-through }
 .option.right { background: #7bffcb; box-shadow: 0 5px #2aaa97 }
 .choice-row button:disabled:not(.right), .cosmos .launch:disabled { opacity: .55 }
-.guide { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 28px }
-.guide img { width: 78px; transform: rotate(-12deg) }
-.guide p { padding: 13px 17px; text-align: left; color: #eceaff; background: #ffffff12; border-radius: 5px 18px 18px }
-.solved .guide p { color: #89ffdb; background: #77ffda11 }
-.play-card.solved .guide img { animation: cheer .45s ease-out }
 #continueBtn { margin: 16px 0 6px }
 .equation { font-size: 29px; color: #ffe689; margin-bottom: 16px }
 .ten-frame { display: grid; grid-template-columns: repeat(5, 1fr); max-width: 330px; gap: 7px; margin: 0 auto }
@@ -308,12 +320,12 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
 #rewardArt .sprite, .planet-grid .sprite { filter: hue-rotate(var(--hue,0deg)) }
 
 /* Família e coleção */
-#spaceDialog { width: min(560px, 94vw); max-height: 90dvh; padding-top: 8px; color: #f4f4ff }
-#spaceDialog::backdrop { background: #090c2bba; backdrop-filter: blur(6px) }
-#spaceDialog .space-nav { min-height: 66px }
-#spaceDialog p { color: #d3ddff; margin: 10px auto; font-size: 16px }
-#spaceDialog h3 { color: #ffe887; margin: 18px 0 7px }
-#spaceDialog small { color: #bbc9ff }
+:is(#spaceDialog, #practiceSettings) { width: min(560px, 94vw); max-height: 90dvh; padding-top: 8px; color: #f4f4ff }
+:is(#spaceDialog, #practiceSettings)::backdrop { background: #090c2bba; backdrop-filter: blur(6px) }
+:is(#spaceDialog, #practiceSettings) .space-nav { min-height: 66px }
+:is(#spaceDialog, #practiceSettings) p { color: #d3ddff; margin: 10px auto; font-size: 16px }
+:is(#spaceDialog, #practiceSettings) h3 { color: #ffe887; margin: 18px 0 7px }
+:is(#spaceDialog, #practiceSettings) small { color: #bbc9ff }
 .profile-list { justify-content: center; gap: 6px }
 .profile-list .pill { flex: 1; padding: 6px }
 .profile-list .pill[aria-pressed=true] { background: #78eacf; color: #182b5f }
@@ -345,19 +357,19 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
   .cosmos { font-size: 16px }
   .space-nav { min-height: 72px }
   .space-tools { gap: 6px }
-  .cosmos .pill, #effectsBtn, #collectionBtn, .math-shell .pill { padding: 8px 10px; border-radius: 14px; gap: 5px; font-size: 15px; min-height: 44px }
+  .cosmos .pill, #effectsBtn, #collectionBtn { padding: 8px 10px; border-radius: 14px; gap: 5px; font-size: 15px; min-height: 44px }
   .space-brand, #mathConfig .space-brand { gap: 5px; font-size: clamp(18px,5vw,24px) }
   .space-brand .sprite { width: 1.4em; height: 1.4em }
   .wide { display: none }
   #familyBtn .sprite { width: 19px; height: 19px }
   #collectionBtn .sprite { width: 19px; height: 19px }
-  .mission-banner { border-radius: 24px }
+  .mission-banner, .scene { border-radius: 24px }
   .mission-copy { padding: 21px 0 22px 5%; width: 66% }
   .eyebrow { font-size: 11px; gap: 4px; letter-spacing: .09em }
   .eyebrow .sprite { width: 21px; height: 21px }
   #missionTitle { font-size: clamp(28px,8.3vw,41px); margin: 5px 0 8px }
   .mission-copy p { max-width: 90%; font-size: 15px }
-  .cosmos .launch, .math-shell .launch { font-size: 17px; padding: 10px 16px; gap: 8px; border-radius: 14px; min-height: 46px }
+  .cosmos .launch { font-size: 17px; padding: 10px 16px; gap: 8px; border-radius: 14px; min-height: 46px }
   .mission-copy .launch { margin: 15px 0 4px }
   .sky-art { left: 54% }
   .lumi { width: 108%; left: -5%; top: 7%; height: 92% }
@@ -369,50 +381,386 @@ body:has(#adventure:not(.hidden), #mathGame:not(.hidden)) .app { display: none }
   .cosmos .tile { flex-direction: column; padding: 9px 3px; gap: 1px; font-size: 18px; border-radius: 19px }
   .tile .sprite { width: 56px; height: 56px }
   #mathConfig .mini-launch { gap: 10px; padding: 12px 14px }
-  .mini-launch .sprite { width: 44px; height: 44px }
+  .mini-lumi { width: 44px; height: 44px }
   .mini-launch strong { font-size: 19px }
   .mini-launch small { font-size: 13px }
   .skill-list { gap: 12px 10px }
-  .cosmos .skill { padding: 10px 5px; gap: 6px; border-radius: 16px; font-size: 15px; line-height: 1.2 }
+  .cosmos .skill { flex-direction: row; padding: 10px 7px; gap: 6px; border-radius: 16px; font-size: 15px; line-height: 1.2 }
   .skill .sprite { width: 37px; height: 37px }
   #mathConfig .math-operation-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
   #mathConfig .math-operation-btn { flex-direction: row; padding: 9px 4px; gap: 6px }
   #mathConfig .math-level-grid { grid-template-columns: 1fr 1fr }
   #mathConfig .math-level-btn { padding: 12px }
-  #adventure { padding-inline: 10px }
   .round-stars { gap: 2px }
   .round-stars .sprite { width: 25px; height: 25px }
   #roundNumber { min-width: 55px }
-  .play-card { padding: 14px 12px 20px; border-radius: 24px }
-  .play-card .eyebrow { max-width: 111px; text-align: left; margin-left: 4px }
-  .play-card h2 { margin-top: 15px; font-size: 25px }
-  #actionText { font-size: 16px }
-  #adventureBoard, #adventureAnswers { margin-top: 17px }
   .ten-frame { max-width: 260px; gap: 5px }
   .equation { margin-bottom: 10px; font-size: 25px }
   .cosmos .option { min-height: 61px; font-size: 29px; border-radius: 17px }
-  .guide { margin-top: 24px; gap: 4px }
-  .guide img { width: 57px }
-  .guide p { padding: 10px 12px; font-size: 15px }
   .pattern-line, .ships { gap: 5px }
   .ship .sprite { height: 42px }
-  #spaceDialog { padding: 8px 14px 20px; max-width: 96vw; font-size: 15px }
-  .skill-table, #spaceDialog p { font-size: 14px }
-  .math-shell .math-board { gap: 10px; padding: 15px 10px }
-  .math-shell .math-mascot { height: 52px; width: 52px; font-size: 34px }
-  .math-shell .math-level-copy p, .math-shell .math-level-copy .math-kicker { display: none }
-  .math-shell .math-input-form { grid-template-columns: 1fr auto; gap: 8px }
-  .math-shell .math-answer-input { font-size: 24px; padding: 8px }
-  .math-shell .math-submit-btn { font-size: 16px; padding-inline: 8px }
+  :is(#spaceDialog, #practiceSettings) { padding: 8px 14px 20px; max-width: 96vw; font-size: 15px }
+  .skill-table, :is(#spaceDialog, #practiceSettings) p { font-size: 14px }
 }
 @media (max-width: 370px) {
   .space-brand .sprite, #mathConfig .space-brand .sprite, #familyBtn .sprite { display: none }
   #modeSelection, #mathConfig { padding-inline: 10px }
   .mission-copy .launch { font-size: 15px; padding-inline: 10px }
   .cosmos .pill, #effectsBtn, #collectionBtn { padding-inline: 8px }
-  .play-card .pill { font-size: 14px; padding-inline: 6px }
   #mathConfig .math-operation-btn strong { font-size: 13px }
 }
+/* O mesmo palco para as atividades, do treino livre à missão diária. */
+.game-shell {
+  width: min(100%, 810px);
+  margin: auto;
+  padding: 0 clamp(12px, 3vw, 24px) max(32px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.game-nav, .game-title, .game-hud, .score, .scene-tools, .flags-controls, .setup-actions,
+.settings-tools, .flags-result-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.game-nav { justify-content: space-between; min-height: 84px }
+.game-title { font-size: clamp(19px, 4vw, 29px); line-height: 1.12; text-wrap: balance }
+.game-title .sprite { width: 1.45em; height: 1.45em }
+.game-hud {
+  gap: clamp(12px, 2vw, 20px);
+  min-height: 40px;
+  margin-bottom: 15px;
+  font-size: clamp(14px, 3.9vw, 18px);
+  color: #dee6ff;
+  font-variant-numeric: tabular-nums;
+}
+.score {
+  padding: 4px 13px 4px 8px;
+  border-radius: 22px;
+  background: #191f47;
+  color: #ffdf76;
+  gap: 6px;
+  font-size: 20px;
+  box-shadow: 0 0 0 1px #b0bfff42;
+}
+.route {
+  flex: 1;
+  height: 13px;
+  margin: 0 7px;
+  border: 2px solid #4e5c9a;
+  background: #151c45;
+  border-radius: 12px;
+}
+.route-fill {
+  position: relative;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff9c4c, #ffe15c);
+  transition: width .45s ease-out;
+}
+.route-fill .sprite {
+  position: absolute;
+  width: 33px;
+  height: 33px;
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%) rotate(48deg);
+  filter: drop-shadow(1px 2px 2px #171548);
+}
+.scene {
+  padding: clamp(12px, 2.7vw, 22px) clamp(12px, 3vw, 26px) clamp(22px, 4vw, 34px);
+  text-shadow: 0 2px 1px #33218566;
+  container-type: inline-size;
+}
+.scene::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background: url('./assets/space/horizon.svg') center bottom / 100% 100% no-repeat;
+}
+.scene-top {
+  --side: clamp(52px, 15vw, 102px);
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  gap: clamp(6px, 1.6vw, 16px);
+}
+.scene-top :is(h2, h3) {
+  font-size: clamp(20px, 5.5vw, 32px);
+  line-height: 1.14;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.scene-label, .flags-kicker {
+  display: block;
+  font-size: clamp(12px, 3.4vw, 15px);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #fff399;
+  margin-bottom: 4px;
+}
+.pilot, .pilot img { width: 100%; display: block; aspect-ratio: 1; object-fit: contain }
+.pilot { filter: drop-shadow(0 5px 1px #3423854d); transform: rotate(-9deg) }
+.pilot.happy, .pilot.excited, .solved .pilot, .scene:has(.correct) .pilot,
+.bounce, .pulse { animation: cheer .52s ease-out }
+.orbit-planet {
+  width: 80%;
+  height: auto;
+  aspect-ratio: 1;
+  justify-self: center;
+  filter: hue-rotate(calc(var(--planet-hue, 0deg) + var(--orbit-shift, 0deg))) drop-shadow(0 5px 1px #29168442);
+  transition: filter .45s;
+}
+.scene-tools { flex-wrap: wrap; gap: 10px }
+.scene-tools .pill, .writing-board .pill {
+  background: #292572cc;
+  border-color: #e2e9ff70;
+  box-shadow: 0 3px #28197580;
+}
+.game-shell .instruction {
+  margin: 22px 0 13px;
+  font-size: clamp(16px, 4.3vw, 20px);
+  color: #e5eaff;
+}
+.game-shell :is(.message, #adventureMessage, .math-feedback, .flags-feedback):not(:empty) {
+  margin: 20px auto 12px;
+  font-size: clamp(16px, 4vw, 20px);
+  text-wrap: balance;
+}
+.game-shell :is(.message, #adventureMessage, .math-feedback, .instruction, .flags-feedback):empty { display: none }
+.game-shell :is(.correct, .level-up), .flags-feedback.win, .solved #adventureMessage { color: var(--ok) }
+.game-shell :is(.warn, .wrong, .hint) { color: var(--warn) }
+
+/* Treino por operação */
+.math-expression {
+  margin: clamp(14px, 3.4vw, 20px) auto clamp(19px, 4vw, 29px);
+  font-size: clamp(38px, 11vw, 82px);
+  font-size: clamp(32px, 14cqi, 86px);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  -webkit-text-stroke: .025em;
+  text-shadow: 0 4px #35278977;
+  white-space: nowrap;
+}
+.math-expression span { color: #ffec78 }
+.math-expression.correct, .math-expression.wrong { font-size: clamp(30px, 12cqi, 80px) }
+.math-choice-grid, .practice-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 22px) clamp(12px, 3vw, 18px);
+}
+.game-shell .math-choice-btn {
+  font-size: clamp(32px, 9vw, 48px);
+  -webkit-text-stroke: .026em;
+  min-height: clamp(72px, 11svh, 102px);
+  padding: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.game-shell .math-choice-btn.right {
+  box-shadow: 0 5px var(--edge), 0 0 0 4px #fff, 0 0 28px #b0ffdb98;
+  animation: cheer .42s ease-out;
+}
+.math-choice-grid:has(.right) button:not(.right) { opacity: .44 }
+.math-choice-btn::before { left: 11% }
+.math-choice-btn::after { right: 11%; top: 57% }
+.game-shell .math-choice-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px var(--edge) }
+.math-input-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  max-width: 520px;
+  margin: auto;
+  gap: 12px;
+}
+.math-answer-input {
+  text-align: center;
+  font-size: clamp(21px, 5vw, 32px);
+  width: 100%;
+  border: 2px solid #c3bafa;
+  border-radius: 18px;
+  padding: 9px 4px;
+  color: #22254f;
+  background: #fff;
+  box-shadow: 0 5px #9b99e5;
+}
+.math-answer-input::placeholder { color: #606284 }
+#mathNextBtn { margin-top: 6px }
+.round-stars { justify-content: center; margin: 0 auto 13px }
+#roundNumber { white-space: nowrap }
+#adventureTitle { font-size: clamp(18px, 4.6vw, 28px) }
+#adventureBoard { margin: 16px auto 18px }
+#adventureBoard:has(.story-model[hidden]) + .scene-tools { margin-top: 16px }
+#adventureMessage { color: #fff3ad }
+#rewardView { padding-block: 30px }
+#rewardTitle { margin: 12px auto 6px }
+#rewardText { text-wrap: balance }
+.cosmos .ship { background: #302885 }
+.cosmos .robots { background: #352e92; border-color: #cbbfff }
+.cosmos .option { border: 2px solid #fff8 }
+.solved .choice-row :disabled:not(.right) { opacity: .34 }
+
+/* Leitura, números e cores */
+.word {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: clamp(34px, 9vw, 72px);
+  font-size: clamp(28px, 9cqi, 70px);
+  line-height: 1.25;
+  min-height: clamp(110px, 23svh, 195px);
+  margin-block: 15px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+[data-mode=syllables] .word { font-size: clamp(18px, min(12cqi, 139cqi / var(--letters, 8)), 74px) }
+[data-mode=phrases] .word { font-size: clamp(26px, 6.8vw, 45px) }
+.cosmos .syllable-btn {
+  color: #282453;
+  background: #faf8ff;
+  box-shadow: 0 5px #b7aeff;
+  min-height: 48px;
+  font-size: .88em;
+  line-height: 1.25;
+  padding: 6px 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+:is([data-mode=numbers], [data-mode=letters]) .syllable-btn {
+  font-size: clamp(74px, 20vw, 135px);
+  color: #fff;
+  text-shadow: 0 5px #38298588;
+  background: none;
+  box-shadow: none;
+  -webkit-text-stroke: .02em;
+  padding: 0 6px;
+}
+.syllable-btn.clicked, .color-box.clicked { animation: cheer .36s ease-out }
+[data-mode=colors] .word { flex-direction: column; gap: 13px; margin-block: 20px 0 }
+.cosmos .color-box {
+  width: clamp(125px, 23svh, 205px);
+  aspect-ratio: 1;
+  border-radius: 32%;
+  border: 7px solid #fff;
+  box-shadow: inset 0 -8px #0001, 0 8px #28237077;
+}
+#colorNameDisplay { opacity: 0; transition: opacity .25s; font-size: clamp(24px, 5.7vw, 40px) }
+.practice-actions { margin-top: 24px }
+.practice-actions .tile { min-height: 68px; font-size: clamp(18px, 5vw, 25px) }
+.practice-actions #correctBtn[hidden] + #nextBtn { grid-column: 1 / -1; width: min(100%, 360px); justify-self: center }
+[data-mode=writing] .practice-actions { display: none }
+
+/* Teclas e espaços das palavras e bandeiras */
+.writing-board { width: 100%; display: grid; justify-items: center; gap: 16px }
+.writing-image { font-size: clamp(56px, 11svh, 104px); line-height: 1.1 }
+.writing-slots, .writing-letters, .flags-letters, .flags-answer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 6px;
+  max-width: 100%;
+}
+.writing-letters, .flags-letters { row-gap: 12px }
+.cosmos :is(.writing-slot, .flags-answer-slot, .writing-letter-btn, .flags-letter-btn) {
+  width: clamp(37px, 10.8vw, 57px);
+  min-height: clamp(46px, 12vw, 60px);
+  border-radius: 13px;
+  font-size: clamp(22px, 6vw, 33px);
+  background: #1b2058ad;
+  border: 2px dashed #bfc4ff;
+}
+.cosmos .filled { background: #92edda; color: #192459; border: 2px solid #dcffef }
+.cosmos .filled.wrong { background: #ffa89c }
+.cosmos .revealed { background: #ffdd77; border-color: #fff3a2 }
+.cosmos :is(.writing-letter-btn, .flags-letter-btn) {
+  background: #fbfaff;
+  color: #282453;
+  border: 2px solid #fff;
+  box-shadow: 0 5px #aba7f9;
+}
+.cosmos :is(.writing-letter-btn, .flags-letter-btn).used { visibility: hidden }
+.cosmos .flags-map-trigger { max-width: 100%; margin-top: 8px }
+.flags-map-trigger:disabled .flags-map-trigger-label { display: none }
+.flags-map-trigger-label { display: block; margin-top: 10px; color: #fff69d; text-shadow: 0 1px 3px #1b165f }
+.flags-image { display: block; max-width: 100%; max-height: 165px; height: clamp(90px, 17svh, 165px); margin: auto; border-radius: 8px; box-shadow: 0 4px 10px #281a7466 }
+.flags-answer { margin-block: 20px }
+.flags-separator { align-self: center }
+.flags-controls, .flags-result-actions { margin: 20px auto 8px; flex-wrap: wrap }
+.flags-controls button:disabled { opacity: .55 }
+.cosmos .reveal { color: #bfc9fb; font-size: 15px; padding: 12px; text-decoration: underline }
+#flagsPlayingView:has(#flagsNextBtn:not(.hidden)) .flags-input { display: none }
+#flagsNextBtn { margin-top: 8px }
+.winner { width: 120px; margin: 12px auto }
+.flags-result-total { display: grid; font-size: 44px; color: #ffe26d; margin: 20px auto }
+.flags-result-total small { font-size: 17px }
+.flags-result-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); margin: 18px 0; gap: 12px }
+.flags-result-stats div { background: #293466; border-radius: 18px; padding: 12px }
+.flags-result-stats strong { display: block; color: var(--ok); font-size: 28px }
+
+
+/* Ajustes de uma atividade */
+.setup .scene { border-radius: 24px; padding: 12px; text-align: center }
+.setup .scene-top { --side: clamp(42px, 13vw, 72px) }
+.setup .scene h2 { font-size: clamp(19px, 5vw, 26px) }
+.setup .mode-card p { text-align: center; margin: 20px auto; color: #e1e6ff; text-wrap: balance }
+.range-label { display: flex; justify-content: space-between; align-items: center; margin-top: 16px }
+.range-label output { color: var(--warn); font-size: 23px }
+.setup input[type=range] { width: 100%; min-height: 36px; margin: 0; accent-color: #ffcf55 }
+.setup-actions { justify-content: space-between; margin: 20px auto 5px }
+.flags-extra-options { min-width: 0; padding: 0; border: 0; margin: 0 }
+.flags-extra-options legend { margin-bottom: 10px }
+.flags-extra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.flags-extra-grid label { display: flex; gap: 7px; align-items: center; border-radius: 14px; background: #1c2251; padding: 12px 7px; cursor: pointer }
+.flags-extra-grid input { accent-color: #ffdc6c }
+.flags-extra-grid label:has(:checked) { box-shadow: 0 0 0 2px #ffdc6c; color: #ffed90 }
+.settings-tools { flex-wrap: wrap; margin: 10px 0 20px; justify-content: flex-start }
+.config { background: #161f4e; border-radius: 18px; margin: 18px auto; padding: 16px }
+.config summary { cursor: pointer }
+.config textarea { width: 100%; padding: 10px; min-height: 135px; background: #fff; color: #1d2856; border-radius: 12px; font-size: 16px }
+.app-version { color: var(--muted); font-size: 14px }
+
+@media (max-width: 610px) {
+  .game-nav { min-height: 68px; gap: 5px }
+  .game-title { gap: 5px }
+  .home span { display: none }
+  .game-hud { min-height: 33px; margin-bottom: 12px }
+  .score { font-size: 17px; padding: 4px 10px 4px 7px }
+  .route-fill .sprite { width: 28px; height: 28px }
+  .round-stars { margin-bottom: 10px }
+  #adventureTitle { font-size: clamp(17px, 4.6vw, 22px) }
+  .flags-controls { gap: 8px }
+  .flags-controls .pill { font-size: 14px; padding-inline: 8px }
+  .scene-tools { gap: 8px }
+  .scene-tools .pill { padding: 9px 13px }
+  .practice-actions .tile { min-height: 60px }
+  .setup .mode-card { padding: 14px 14px 18px }
+  .setup .scene { padding-inline: 8px }
+}
+@media (max-width: 370px) {
+  .game-title .sprite, .flags-controls .sprite { display: none }
+  .game-title { font-size: 18px }
+  .game-hud { gap: 10px }
+  .scene-top { --side: 44px }
+  .scene-top :is(h2,h3) { font-size: 18px }
+  .scene-tools .pill { font-size: 14px; padding-inline: 8px }
+  .flags-controls .pill { padding-inline: 6px }
+  .writing-slots, .writing-letters { column-gap: 4px }
+  .math-input-form .launch { padding-inline: 9px }
+}
+@media (max-height: 660px) {
+  .game-nav { min-height: 58px }
+  .game-hud { margin-bottom: 9px }
+  .game-shell .scene { padding-block: 10px 16px }
+  .scene-top { --side: 50px }
+  .math-expression { margin-block: 10px 14px }
+  .game-shell .instruction { margin: 16px 0 10px }
+  .game-shell .math-choice-btn { min-height: 60px; font-size: 31px; padding: 5px }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
 }

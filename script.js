@@ -11,7 +11,7 @@
 import { state, el }          from './modules/state.js';
 import { setMessage }          from './modules/ui.js';
 import { initSpeechListeners } from './modules/speech.js';
-import { initScoringListeners }from './modules/scoring.js';
+import { calculateLevel, initScoringListeners } from './modules/scoring.js';
 import { initRenderListeners } from './modules/render.js';
 import { initGameListeners }   from './modules/game.js';
 import { initModeListeners }   from './modules/mode.js';
@@ -21,18 +21,19 @@ import { initAdventure }       from './modules/adventure.js';
 import { initMathListeners }   from './modules/math.js';
 
 // ── Constantes de versão (devem vir antes de qualquer uso) ─────────────────
-const SERVICE_WORKER_VERSION = '2.4.1';
+const SERVICE_WORKER_VERSION = '2.5.0';
 const SERVICE_WORKER_RELOAD_KEY = 'aprendizado-sw-reloaded-version';
 let controllerChangeHandled = false;
 
 // ── 1. Inicialização imediata da UI ───────────────────────────────────────
 
+calculateLevel();
 el.highScore.textContent      = state.high;
 el.speakBtn.style.display     = 'none';
 el.languageSelector.value     = state.selectedLanguage;
 document.body.classList.add('uppercase-mode');
 
-// Exibe a versão do app no cabeçalho (fonte canônica: SERVICE_WORKER_VERSION)
+// Exibe a versão do app nos ajustes (fonte canônica: SERVICE_WORKER_VERSION)
 const appVersionEl = document.getElementById('appVersion');
 if (appVersionEl) appVersionEl.textContent = `v${SERVICE_WORKER_VERSION}`;
 

@@ -36,27 +36,14 @@ export function getItemTypePlural(mode) {
 }
 
 /**
- * Calcula e retorna o nível de dificuldade do item atual.
- * @param {string} text  O item cru (com hífens para sílabas)
- * @returns {{ text: string, color: string, hidden: boolean }}
+ * Exibe o número de sílabas ou de palavras no cabeçalho.
  */
 export function getWordDifficulty(text) {
-  if (state.gameMode === 'letters')
-    return { text: '🔤 Letra', color: '#22c55e', hidden: false };
-  if (state.gameMode === 'numbers' || state.gameMode === 'colors' || state.gameMode === 'writing')
-    return { text: '', color: '', hidden: true };
-
-  const count = state.gameMode === 'phrases' ? text.split(' ').length : text.split('-').length;
-  if (state.gameMode === 'phrases') {
-    if (count <= 3) return { text: '📖 Frase Curta', color: '#22c55e', hidden: false };
-    if (count <= 5) return { text: '📗 Frase Média', color: '#3b82f6', hidden: false };
-    return             { text: '📕 Frase Longa',  color: '#ef4444', hidden: false };
-  } else {
-    if (count === 1) return { text: '📖 Muito Fácil', color: '#22c55e', hidden: false };
-    if (count === 2) return { text: '📗 Fácil',       color: '#3b82f6', hidden: false };
-    if (count === 3) return { text: '📘 Médio',       color: '#f59e0b', hidden: false };
-    return             { text: '📕 Desafio',      color: '#ef4444', hidden: false };
-  }
+  const phrase = state.gameMode === 'phrases';
+  if (!phrase && state.gameMode !== 'syllables') return { hidden: true };
+  const count = text.split(phrase ? /\s+/ : '-').length;
+  const unit = phrase ? 'palavra' : 'sílaba';
+  return { text: count + ' ' + unit + (count > 1 ? 's' : ''), hidden: false };
 }
 
 /**
@@ -91,7 +78,7 @@ export function handleSyllableClick(e) {
   let syllable;
 
   if (state.gameMode === 'phrases') {
-    parts    = text.split(' ');
+    parts    = text.split(/\s+/g);
     syllable = parts[index];
   } else if (state.gameMode === 'letters') {
     syllable = text;
@@ -105,7 +92,7 @@ export function handleSyllableClick(e) {
     syllable = e.target.dataset.speak || text;
   } else if (state.gameMode === 'colors') {
     syllable = e.target.dataset.color;
-    const nameDisplay = document.getElementById('colorNameDisplay');
+    const nameDisplay = el.word.querySelector('#colorNameDisplay');
     if (nameDisplay) nameDisplay.style.opacity = '1';
   } else {
     parts    = text.split('-');
@@ -120,6 +107,10 @@ export function handleSyllableClick(e) {
       ? 'pt-BR'
       : state.selectedLanguage;
 
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    setMessage('A leitura em voz alta está indisponível.', 'warn');
+    return;
+  }
   const u = new SpeechSynthesisUtterance(syllable);
   const v = getVoiceForLanguage(langToUse);
   if (v) u.voice = v;
@@ -137,10 +128,10 @@ export function handleSyllableClick(e) {
   }
 
   if (!parts) {
-    parts = state.gameMode === 'phrases' ? text.split(' ') : text.split('-');
+    parts = state.gameMode === 'phrases' ? text.split(/\s+/g) : text.split('-');
   }
   if (state.syllablesClicked.size === parts.length) {
-    el.speakBtn.style.display = 'inline-block';
+    el.speakBtn.style.display = '';
   }
 }
 
@@ -186,19 +177,17 @@ function renderWritingUI() {
   const extraLetters  = getRandomLetters(state.writingExtraLetters, letters);
   state.writingPool   = shuffle([...letters, ...extraLetters]);
 
-  let html = '<div style="display:flex; flex-direction:column; align-items:center; gap:16px;">';
-
+  let html = '<div class="writing-board">';
   if (state.writingWordData.image) {
     html += `<div class="writing-image">${state.writingWordData.image}</div>`;
-    html += `<button class="writing-speaker-mini" onclick="speakWord('${word}')" title="Ouvir a palavra">🔈</button>`;
-  } else {
-    html += `<button class="writing-listen-btn" onclick="speakWord('${word}')" title="Ouvir a palavra">🔈</button>`;
   }
+  html += '<button type="button" class="pill writing-listen-btn" aria-label="Ouvir a palavra">' +
+    '<svg class="sprite" aria-hidden="true"><use href="assets/space/sprites.svg#sound"></use></svg>Ouvir</button>';
 
   // Slots de resposta
   html += '<div class="writing-slots">';
   for (let i = 0; i < letters.length; i++) {
-    html += `<div class="writing-slot" data-slot="${i}" onclick="handleSlotClick(${i})"></div>`;
+    html += `<button type="button" class="writing-slot" data-slot="${i}" onclick="handleSlotClick(${i})"></button>`;
   }
   html += '</div>';
 
@@ -211,7 +200,10 @@ function renderWritingUI() {
 
   html += '</div>';
 
-  el.word.innerHTML        = html;
+  el.word.innerHTML = html;
+  el.word.querySelector('.writing-listen-btn').addEventListener('click', () => {
+    speakWord(word, () => setMessage('A leitura em voz alta está indisponível.', 'warn'));
+  });
   el.helpBtn.style.display = 'none';
 }
 
@@ -223,86 +215,57 @@ function renderWritingUI() {
  * @param {boolean} showParts  Se verdadeiro, exibe as partes separadas (sílabas/palavras)
  */
 export function renderWord(text, showParts) {
-  let parts;
-  let separator;
+  const mode = state.gameMode;
+  el.helpBtn.style.display = 'none';
 
-  if (state.gameMode === 'phrases') {
-    parts     = text.split(' ');
-    separator = '<span class="syllable" style="opacity:0"> </span>';
-
-  } else if (state.gameMode === 'letters' || state.gameMode === 'numbers') {
-    let displayText = text;
-    let speakText   = text;
-
-    if (state.gameMode === 'numbers') {
-      const numValue = parseInt(text);
-      if (numValue >= 0 && numValue <= 20) {
-        speakText = numberTranslations[state.selectedLanguage]?.[numValue] ?? text;
-      }
-    }
-
-    el.word.innerHTML        = `<button class="syllable-btn" data-index="0" data-speak="${speakText}">${displayText}</button>`;
-    el.helpBtn.style.display = 'none';
-
-    setTimeout(() => {
-      document.querySelectorAll('.syllable-btn').forEach(btn => {
-        btn.addEventListener('click', handleSyllableClick);
-      });
-    }, 0);
-    return;
-
-  } else if (state.gameMode === 'colors') {
-    const colorData = JSON.parse(text);
-    const colorName = getLocalizedColorName(colorData, state.selectedLanguage);
-    el.word.innerHTML = `
-      <div class="color-container" style="display:flex; flex-direction:column; align-items:center; gap:20px;">
-        <button class="color-box" data-index="0" data-color="${colorName}"
-          style="background-color: ${colorData.color}; width: 200px; height: 200px; border-radius: 20px;
-                 border: 3px solid #fff; cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-                 transition: transform 0.2s;">
-        </button>
-        <div id="colorNameDisplay"
-          style="font-size: 32px; font-weight: bold; min-height: 40px; color: var(--text);
-                 opacity: 0; transition: opacity 0.3s;">${colorName}</div>
-      </div>
-    `;
-    el.helpBtn.style.display = 'none';
-
-    setTimeout(() => {
-      document.querySelectorAll('.color-box').forEach(btn => {
-        btn.addEventListener('click', handleSyllableClick);
-        btn.addEventListener('mouseenter', e => { e.target.style.transform = 'scale(1.05)'; });
-        btn.addEventListener('mouseleave', e => { e.target.style.transform = 'scale(1)'; });
-      });
-    }, 0);
-    return;
-
-  } else if (state.gameMode === 'writing') {
-    renderWritingUI();
-    return;
-
-  } else {
-    // Modo sílabas (padrão)
-    parts     = text.split('-');
-    separator = '<span class="syllable" style="opacity:.5">-</span>';
+  function partButton(label, index) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'syllable-btn';
+    button.dataset.index = index;
+    button.textContent = label;
+    button.addEventListener('click', handleSyllableClick);
+    return button;
   }
 
-  el.helpBtn.style.display = 'inline-block';
+  if (mode === 'letters' || mode === 'numbers') {
+    const item = partButton(text, 0);
+    if (mode === 'numbers') {
+      item.dataset.speak = numberTranslations[state.selectedLanguage]?.[Number(text)] ?? text;
+    }
+    el.word.replaceChildren(item);
+    return;
+  }
+  if (mode === 'colors') {
+    const data = JSON.parse(text);
+    const name = getLocalizedColorName(data, state.selectedLanguage);
+    const swatch = partButton('', 0);
+    swatch.className = 'color-box';
+    swatch.setAttribute('aria-label', 'Ouvir o nome da cor');
+    swatch.dataset.color = name;
+    swatch.style.backgroundColor = data.color;
+    const label = document.createElement('div');
+    label.id = 'colorNameDisplay';
+    label.textContent = name;
+    el.word.replaceChildren(swatch, label);
+    return;
+  }
+  if (mode === 'writing') {
+    renderWritingUI();
+    return;
+  }
 
+  const phrase = mode === 'phrases';
+  el.helpBtn.style.display = '';
   if (showParts) {
-    el.helpBtn.textContent = state.gameMode === 'phrases' ? 'Esconder palavras' : 'Esconder sílabas';
-    el.word.innerHTML = parts
-      .map((p, i) => `<button class="syllable-btn" data-index="${i}">${p}</button>`)
-      .join(separator);
-
-    setTimeout(() => {
-      document.querySelectorAll('.syllable-btn').forEach(btn => {
-        btn.addEventListener('click', handleSyllableClick);
-      });
-    }, 0);
+    el.helpBtn.textContent = phrase ? 'Esconder palavras' : 'Esconder sílabas';
+    el.word.style.removeProperty('--letters');
+    const parts = text.split(phrase ? /\s+/ : '-');
+    el.word.replaceChildren(...parts.map(partButton));
   } else {
-    el.helpBtn.textContent = state.gameMode === 'phrases' ? 'Separar palavras' : 'Mostrar sílabas';
-    el.word.textContent    = stripHyphens(text);
+    el.helpBtn.textContent = phrase ? 'Separar palavras' : 'Mostrar sílabas';
+    el.word.textContent = stripHyphens(text);
+    el.word.style.setProperty('--letters', el.word.textContent.length);
   }
 }
 
