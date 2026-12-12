@@ -1,5 +1,5 @@
 import { state, el, mascots } from './state.js';
-import { speakWord } from './speech.js';
+import { speakWord, stopSpeech } from './speech.js';
 import { playEncouragement, playSuccessSound } from './audio.js';
 import {
   MATH_CELEBRATION_EVERY,
@@ -138,7 +138,7 @@ function renderMathQuestion() {
   const question = state.mathQuestion;
   if (!question) return;
 
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   showMathHint(false);
   el.mathNextBtn.hidden = true;
   updateMathStatus();
@@ -274,7 +274,7 @@ function renderMathConfig() {
  * botão "Voltar" retorna ao treino em vez de ir ao menu inicial.
  */
 export function openMathConfig() {
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   state.mathPendingOperation = state.mathOperation;
   state.mathRunId++;
   el.modeSelection.classList.add('hidden');
@@ -328,7 +328,7 @@ export function startMathGame(operationId, levelIndex) {
 }
 
 function showModeSelection() {
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   window.scrollTo(0, 0);
   state.mathRunId++;
   state.mathGameStarted = false;
@@ -347,7 +347,9 @@ export function initMathListeners() {
   el.mathListenBtn.addEventListener('click', () => {
     const { question, tip, equation } = describeMathProblem(state.mathQuestion.problem);
     const prompt = state.mathQuestionStatus === 'review' ? equation : question;
-    speakWord(el.mathHint.hidden ? prompt : prompt + ' ' + tip);
+    speakWord(el.mathHint.hidden ? prompt : prompt + ' ' + tip, () => {
+      setMathFeedback('A leitura em voz alta está indisponível. Tente abrir o Aprendizado no Safari.', 'warn');
+    });
   });
   el.mathHintBtn.addEventListener('click', () => showMathHint(el.mathHint.hidden));
   el.mathNextBtn.addEventListener('click', () => {

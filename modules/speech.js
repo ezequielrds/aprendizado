@@ -49,17 +49,63 @@ export function getPtVoice() {
  * Exposto em `window.speakWord` para os handlers inline de onclick.
  * @param {string} word
  */
-export function speakWord(word) {
-  if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(word);
-  const v = getVoiceForLanguage('pt-BR');
-  if (v) u.voice = v;
-  u.lang   = 'pt-BR';
-  u.rate   = 0.85;
-  u.pitch  = 1.0;
-  u.volume = 1.0;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+let activeUtterance = null;
+let startTimer;
+
+export function stopSpeech() {
+  clearTimeout(startTimer);
+  const synth = window.speechSynthesis;
+  activeUtterance = null;
+  if (synth?.speaking || synth?.pending || synth?.paused) synth.cancel();
+}
+
+export function speakWord(word, onUnavailable = () => {}) {
+  const synth = window.speechSynthesis;
+  const Utterance = window.SpeechSynthesisUtterance;
+  if (!synth || !Utterance) {
+    onUnavailable();
+    return;
+  }
+
+  stopSpeech();
+  // Mantenha a referência até o fim da fala e deixe o sistema escolher a
+  // voz quando nenhuma voz em português estiver disponível na lista.
+  let utterance;
+  const failed = () => {
+    if (activeUtterance !== utterance) return;
+    stopSpeech();
+    onUnavailable();
+  };
+
+  try {
+    utterance = new Utterance(word);
+    activeUtterance = utterance;
+    utterance.lang = 'pt-BR';
+    utterance.rate = 0.85;
+    const available = synth.getVoices();
+    const voice = available.find(v => /^pt[-_]br$/i.test(v.lang) && v.localService)
+      || available.find(v => /^pt[-_]br$/i.test(v.lang))
+      || available.find(v => /^pt(?:[-_]|$)/i.test(v.lang));
+    if (voice) utterance.voice = voice;
+
+    utterance.onstart = () => {
+      if (activeUtterance === utterance) clearTimeout(startTimer);
+    };
+    utterance.onend = () => {
+      if (activeUtterance !== utterance) return;
+      clearTimeout(startTimer);
+      activeUtterance = null;
+    };
+    utterance.onerror = failed;
+    startTimer = setTimeout(failed, 3500);
+
+    // O Safari pode exigir que speak seja chamado no próprio toque.
+    if (synth.paused) synth.resume();
+    synth.speak(utterance);
+  } catch {
+    if (activeUtterance === utterance) failed();
+    else if (!utterance) onUnavailable();
+  }
 }
 
 // ── Inicialização ──────────────────────────────────────────────────────────

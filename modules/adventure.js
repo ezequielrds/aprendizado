@@ -1,6 +1,6 @@
 import { state, el } from './state.js';
 import { playSuccessSound } from './audio.js';
-import { speakWord } from './speech.js';
+import { speakWord, stopSpeech } from './speech.js';
 import {
   SKILLS, SYMBOL_NAMES, MISSION_SIZE, localDay, restoreProgress, nextChallenge, checkChallenge,
   recordSolution, chooseSkill,
@@ -174,7 +174,9 @@ function openCollection() {
 function sayChallenge() {
   const { q, assisted, solved } = state.adventure;
   const sequence = q.pattern?.map(k => SYMBOL_NAMES[k] || 'espaço vazio').join(', ') || '';
-  speakWord(solved ? q.explanation : [q.prompt, sequence, q.action, assisted ? el.adventureMessage.textContent : ''].join(' '));
+  speakWord(solved ? q.explanation : [q.prompt, sequence, q.action, assisted ? el.adventureMessage.textContent : ''].join(' '), () => {
+    message('A leitura em voz alta está indisponível. Tente abrir o Aprendizado no Safari.');
+  });
 }
 
 function message(text) {
@@ -235,7 +237,7 @@ function submit(value, control) {
     return;
   }
 
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   run.solved = true;
   run.done++;
   state.progress = recordSolution(state.progress, q.id, !run.assisted, localDay());
@@ -445,7 +447,7 @@ function start(fixedId = null, fromMenu = false) {
 
 function leave(home) {
   const { fromMenu } = state.adventure;
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   state.adventure = null;
   el.adventure.classList.add('hidden');
   if (home || fromMenu) {
@@ -481,7 +483,7 @@ export function initAdventure() {
   el.listenBtn.addEventListener('click', sayChallenge);
   el.continueBtn.addEventListener('click', () => {
     if (!state.adventure.solved) return;
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     nextRound();
   });
   el.leaveAdventure.addEventListener('click', () => leave(false));
