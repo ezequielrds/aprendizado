@@ -481,6 +481,15 @@ body {
   inset: 0;
   background: url('./assets/space/horizon.svg') center bottom / 100% 100% no-repeat;
 }
+/* Na contagem, as únicas estrelas são as peças do tabuleiro. */
+.scene:has(.ten-frame)::before { display: none }
+.scene:not(:has(.ten-frame))::after {
+  --glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%23fff3be' d='M14 0l4 10 10 4-10 4-4 10-4-10-10-4 10-4z'/%3E%3C/svg%3E");
+  background:
+    var(--glint) 8% 62% / clamp(12px, 4vw, 28px) auto no-repeat,
+    var(--glint) 92% 47% / clamp(10px, 3vw, 22px) auto no-repeat,
+    url('./assets/space/horizon.svg') center bottom / 100% 100% no-repeat;
+}
 .scene-top {
   --side: clamp(52px, 15vw, 102px);
   display: grid;
@@ -619,6 +628,7 @@ body {
 [data-mode=syllables] .word { font-size: clamp(18px, min(12cqi, 139cqi / var(--letters, 8)), 74px) }
 [data-mode=phrases] .word { font-size: clamp(26px, 6.8vw, 45px) }
 .cosmos .syllable-btn {
+  text-transform: inherit;
   color: #282453;
   background: #faf8ff;
   box-shadow: 0 5px #b7aeff;

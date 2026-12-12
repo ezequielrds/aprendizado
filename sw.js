@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aprendizagem-cache-v37';
+const CACHE_NAME = 'aprendizagem-cache-v38';
 const APP_ASSETS = [
   './',
   './index.html',

@@ -2,10 +2,6 @@
   <g fill="none" stroke="#f0eaff" stroke-width="2" stroke-dasharray="6 8" opacity=".44">
     <path d="M-24 120Q91 107 125 -21M545 -20Q522 57 694 97"/>
   </g>
-  <g fill="#fff3be">
-    <path d="M94 111l4 10 10 3-10 3-4 11-4-11-10-3 10-3zM535 88l3 7 8 3-8 2-3 8-3-8-8-2 8-3z"/>
-    <circle cx="38" cy="55" r="3"/><circle cx="590" cy="127" r="3"/>
-  </g>
   <path fill="#7467e8" d="M0 145Q101 145 201 216H0ZM640 152Q517 146 440 212H640Z"/>
   <path fill="#b3a6ff" d="M0 164Q87 156 170 209H0ZM640 145Q545 140 451 210H640Z"/>
   <path fill="#9889fa" d="M0 170Q87 162 170 215H0ZM640 151Q545 146 451 216H640Z"/>
